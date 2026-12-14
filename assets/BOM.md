@@ -1,9 +1,9 @@
-# Novis Hexa-SDR (v2.1) — Sourced Bill of Materials (BOM)
+# Novis Hexa-SDR (v0.2.1-alpha) — Sourced Bill of Materials (BOM)
 
 **Author:** John Durham (**KD8UFZ**)  
-**Hardware Revision:** v2.1 (Unified KiCad Motherboard, 6-Band 80m–12m, \$0.00 USB-C CAT & `aegis-hf` Ready)
+**Release Version:** `v0.2.1-alpha` (Unified KiCad Motherboard, 6-Band 80m–12m, \$0.00 USB-C CAT & `aegis-hf` Ready)
 
-> **Zero-Cost Expansion Note:** Full USB-C CAT control (`115200 baud` Kenwood/Elecraft protocol), hardware `RTS`/`DTR` PTT & CW keying, `EXT-DATA` (`aegis-hf`) mode, and the 500 Hz Goertzel CW decoder all run natively on the `ESP32-S3-DevKitC-1-N8R2` at **\$0.00 added hardware cost**!
+> **Zero-Cost Expansion Note:** Full USB-C CAT (`115200 baud`, `ID020;`), hardware `RTS`/`DTR` PTT & CW keying, and the dual-core `500 Hz` Goertzel CW decoder all run natively on the `ESP32-S3-DevKitC-1-N8R2` at **\$0.00 added hardware cost**!
 
 ---
 

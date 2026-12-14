@@ -1,54 +1,51 @@
-# NOVIS HEXA-SDR (v2.1) — ENGINEERING BASELINE & MASTER SPECIFICATION
+# NOVIS HEXA-SDR (v0.2.1-alpha) — ENGINEERING BASELINE & MASTER SPECIFICATION
 
 **Author / Callsign:** John Durham (`KD8UFZ`)  
-**Hardware Revision:** `v2.1` (Unified Motherboard, 6-Band 80m–12m, 500 Hz Goertzel CW Decoder, Zero-Cost USB-C CAT & `aegis-hf` Support)  
+**Release Version:** `v0.2.1-alpha` (Dual-Core ESP32-S3 Firmware, 6-Band 80m–12m, Top-Banner 500 Hz Goertzel CW Decoder, Zero-Cost USB-C CAT & `aegis-hf` Support)  
 **Target Audience:** Middle-school students, STEM clubs, and beginner amateur radio operators.
 
 ---
 
-## 1. Repository File Inventory (14 Files)
+## 1. Repository File Inventory
 
-- `README.md` — Kid-friendly project overview, 6-band chart, Kits A–E guide, and quick-start commands.
-- `Doxyfile` — Doxygen configuration (`EXTENSION_MAPPING = ino=C++ sh=Python`) targeting firmware, scripts, and `./assets/` manuals.
-- `MASTER_PROMPT.md` — This locked v2.1 engineering specification and baseline.
-- `index.html` — GitHub Pages root portal linking to `./assets/BUILD_MANUAL.md`, `./assets/BOM.md`, and embedding all 5 SVG diagrams from `./assets/`.
-- `assets/BUILD_MANUAL.md` — Step-by-step kid-friendly build, toroid winding, USB-C CAT (`aegis-hf`), and smoke-test manual.
-- `assets/BOM.md` — Complete sourced Bill of Materials with exact Mouser part numbers, Kits-and-Parts toroid links, and direct vendor URLs.
-- `assets/architecture.svg` — System RX / TX / DSP / USB-CAT signal-flow diagram.
-- `assets/chassis_layout.svg` — Front Panel, Left Power Wall, Right RF/Audio Wall & 3D stacking guide for the `150 × 100 × 65 mm` enclosure.
-- `assets/display_ui_layout.svg` — 4.0" `ST7796S` (`480×320` landscape) screen map showing the top `500 Hz` CW decoder strip (`Y = 26..52`), VFO, S/SWR meter, and `[CAT: AEGIS-HF]` status badges.
-- `assets/filter_winding_guide.svg` — Beginner visual guide for counting toroid turns, 270° wire spacing, and enamel stripping.
-- `assets/usb_cat_aegis_wiring.svg` — Zero-cost (\$0.00) single-cable USB-C CAT / `RTS` PTT / `DTR` CW / audio hookup diagram for `aegis-hf`, KiloCW, WSJT-X, JS8Call, and FLRIG.
-- `firmware/User_Setup.h` — `TFT_eSPI` driver setup for the Hoysond 4.0" `320×480` `ST7796S` SPI LCD (`40 MHz` SPI, `TFT_MISO -1`).
-- `firmware/novis_hexa_sdr.ino` — Complete ESP32-S3 v2.1 firmware with 6-band control, 500 Hz Goertzel CW decoder, USB-CDC CAT + `RTS`/`DTR` engine, `EXT-DATA` (`aegis-hf`) mode, boot-time keyer auto-detect, SWR/Power bridge, and Class-E PA control.
-- `scripts/setup_env.sh` — Executable (`chmod +x`) macOS/Linux setup script for `arduino-cli`, Espressif ESP32-S3 core, libraries, `User_Setup.h` sync, and `doxygen`.
+All 7 SVG technical graphics live in `./assets/` (`architecture.svg`, `chassis_layout.svg`, `display_ui_layout.svg`, `filter_winding_guide.svg`, `usb_cat_aegis_wiring.svg`, `firmware_v021_flow.svg`, `cat_aegis_screen_mockup.svg`), linked via clean relative paths:
+
+- `index.html` — Responsive GitHub Pages root landing page embedding all 7 SVGs from `./assets/`, linking to `./assets/BUILD_MANUAL.md`, `./assets/BOM.md`, and `./doxygen/index.html`, with an interactive 6-band filter lookup table and beginner quick-start steps.
+- `README.md` — Kid-friendly project overview, installation steps, zero-cost USB-C CAT / `aegis-hf` guide, and build roadmap linking to `./assets/BUILD_MANUAL.md` and `./assets/BOM.md`.
+- `assets/BUILD_MANUAL.md` — Step-by-step modular Kit A–E assembly guide embedding `./assets/*.svg`.
+- `assets/BOM.md` — Complete sourced Bill of Materials with exact Mouser and Kits-and-Parts part numbers and direct URLs.
+- `firmware/User_Setup.h` — `TFT_eSPI` configuration for Hoysond 4.0" `320×480` `ST7796S` SPI LCD at `40 MHz` SPI (`TFT_MISO -1`).
+- `firmware/novis_hexa_sdr.ino` — Complete `v0.2.1-alpha` dual-core FreeRTOS ESP32-S3 firmware with top-banner 500 Hz CW decoder (`Y = 26..54`), USB-C CAT/PTT/`aegis-hf` engine (`ID020;`), boot-time TS/TRS keyer auto-detect, and 6-band relay switching.
+- `scripts/setup_env.sh` — Executable (`chmod +x`) environment installer for `arduino-cli`, Espressif ESP32-S3 core, required libraries, `User_Setup.h` sync, and `doxygen` ONLY.
+- `Doxyfile` — Doxygen configuration (`OUTPUT_DIRECTORY = assets/doxygen`, `EXTENSION_MAPPING = ino=C++ sh=Python yml=Python`, `PYTHON_DOCSTRING = NO`).
+- `.github/workflows/pages-and-doxygen.yml` — GitHub Actions workflow building Doxygen HTML docs and deploying `index.html`, `./assets/`, and `./doxygen/` to GitHub Pages.
+- `MASTER_PROMPT.md` — This locked `v0.2.1-alpha` engineering specification.
 
 ---
 
-## 2. Locked v2.1 Hardware, RF & Zero-Cost Expansion Specifications
+## 2. Locked Hardware, RF & Zero-Cost Expansion Specifications
 
 ### 2.1 Bands, Modes & 10-Watt Class-E PA
-- **6 HF Bands:** 80m (`3.5 MHz`, LSB), 40m (`7.0 MHz`, LSB), 20m (`14.0 MHz`, USB), 17m (`18.1 MHz`, USB), 15m (`21.0 MHz`, USB), 12m (`24.9 MHz`, USB). *(10m removed to accommodate 80m with the existing 6-relay matrix.)*
-- **Modes:** `CW`, `LSB`, `USB`, plus **`EXT-DATA`** (Aegis-HF / external digital mode toggle that bypasses mic compression, flattens RX filtering, and shows `[CAT: AEGIS-HF]`).
-- **Output Power:** Adjustable `0.1 W – 10.0 W` Class-E PA (`IRF510` MOSFET + mica insulator + heatsink, `CD74ACT08E` gate driver, `330 pF` 100 V C0G shunt capacitor, `FT37-43` 1:4 bifilar drain transformer).
+- **6 HF Bands:** 80m (`3.5 MHz`, LSB), 40m (`7.0 MHz`, LSB), 20m (`14.0 MHz`, USB), 17m (`18.1 MHz`, USB), 15m (`21.0 MHz`, USB), 12m (`24.9 MHz`, USB). *(10m removed to accommodate 80m without adding relays.)*
+- **Modes & Power:** **CW** and **SSB** (LSB on 80m/40m, USB on 20m–12m), plus `EXT-DATA` digital pass-through. Selectable **0.1 W to 10 W** Class-E PA (`IRF510` MOSFET + mica insulator + heatsink, `CD74ACT08E` gate driver, `330 pF` 100 V C0G shunt cap, `FT37-43` 1:4 bifilar drain transformer).
 
 ### 2.2 Zero-Cost USB-C CAT, PTT & `aegis-hf` Control (\$0.00 Added Hardware)
 - Native ESP32-S3 **USB-CDC Serial** at `115200 baud` (`CDCOnBoot=cdc`).
-- **Kenwood/Elecraft-Compatible ASCII CAT Commands:**
-  - `FA;` / `FA00007074000;` — Get / Set VFO frequency in Hz (auto-switches band relay when crossing bands).
-  - `MD;` / `MD1;`..`MD6;` — Get / Set mode (`1=LSB`, `2=USB`, `3=CW`, `6=EXT-DATA`).
+- **Kenwood/Elecraft ASCII CAT Commands:**
+  - `FA;` / `FAxxxxxxxxxxx;` — Get / Set VFO frequency in 11-digit Hz (auto-switches band relay).
+  - `MD;` / `MD1;` (`LSB`) / `MD2;` (`USB`) / `MD3;` (`CW`) — Get / Set operating mode.
   - `TX;` / `RX;` — Key / Unkey transmitter safely.
-  - `IF;` — Standard 38-character transceiver status frame.
-  - `ID;` — Radio identifier response (`ID019;`).
-  - `AE1;` / `AE0;` — Enable / Disable `EXT-DATA` (`aegis-hf`) mode directly.
-- **Hardware Line Control (`RTS`/`DTR`):** Polls `Serial.rts()` (instant hardware PTT) and `Serial.dtr()` (instant hardware CW keying) for **`aegis-hf`**, **KiloCW**, **WSJT-X**, **JS8Call**, and **FLRIG**.
+  - `IF;` — Standard 38-character transceiver status dump.
+  - `ID;` — Radio identifier returning `ID020;`.
+- **Hardware Line Polling:** Polls `Serial.rts()` (instant hardware PTT) and `Serial.dtr()` (instant hardware CW keying) for **`aegis-hf`**, **KiloCW**, **WSJT-X**, **JS8Call**, and **FLRIG**.
+- **LCD Status Badge:** Displays live **`[CAT: AEGIS-HF]`** whenever external CAT or `RTS`/`DTR` traffic is active.
 
 ### 2.3 Top-of-Screen 500 Hz Goertzel CW Decoder Strip
-- **Locked DSP Parameters:** Target tone `500.0 Hz`, `SAMPLING_FREQUENCY = 10000.0`, block size `N = 100` (`k = 5` exact bin, zero spectral leakage).
-- **UI Placement:** Full 480 px wide scrolling banner across the TOP of the 4.0" display (`Y = 26` to `Y = 52`), directly above the VFO dial and S/SWR meter, scrolling decoded Morse characters smoothly right-to-left.
+- **Locked DSP Parameters:** `TARGET_FREQUENCY = 500.0f`, `SAMPLING_FREQUENCY = 10000.0f`, `N = 100` (exact integer bin `k = 5`, pinned to Core 0).
+- **Display Geometry:** Full 480 px wide scrolling banner across the TOP of the 4.0" screen (`Y = 26` to `Y = 54`), right above the VFO dial, scrolling decoded Morse characters right-to-left.
 
 ### 2.4 Modular Kits (Kits A–E) on Unified KiCad Motherboard
-- **Enclosure & PCB:** Single unified KiCad motherboard on 10 mm standoffs inside a `6.0" × 4.0" × 2.5"` (`150 × 100 × 65 mm`) extruded aluminum enclosure. Commercial breakouts (`ESP32-S3-DevKitC-1-N8R2` and `Si5351A`) plug into soldered female socket headers (no loose Dupont jumpers).
+- **Enclosure & PCB:** Unified KiCad motherboard on 10 mm standoffs inside a `6.0" × 4.0" × 2.5"` (`150 × 100 × 65 mm`) extruded aluminum box; `ESP32-S3-DevKitC-1-N8R2` and `Si5351A` plug into soldered female socket headers (zero loose Dupont jumpers).
 - **Kit A:** ESP32-S3, Hoysond 4.0" `320×480` `ST7796S` SPI LCD (40 MHz SPI, `TFT_MISO -1`), Si5351A, Bourns rotary encoder, 6 tactile buttons, `A10K` audio taper volume pot, `LM386N-1` audio amp, **built-in 50 mm 8 Ω 1 W speaker**, `GX16-4` mic jack, and 4-pin hand mic.
 - **Kit B:** `FT37-43` (`623-5943000211`) directional coupler SWR/Power bridge (`1N4148` diodes, `51 Ω` 1 W resistors, `10 nF` caps, `10 kΩ` trimpots → `GPIO 34/35`).
 - **Kit C:** 6-band Chebyshev LPF + 2-pole BPF switched by 6 `Omron G5V-2-DC5` relays + `PN2222A` drivers. Kits-and-Parts toroids: `3× T50-2` (80m LPF, 26T), `7× T37-2` (80m BPF 32T + 40m LPF 18T / BPF 23T), `20× T37-6` (20m–12m), wound with 26 AWG enameled wire and 100 V C0G/NP0 capacitors.

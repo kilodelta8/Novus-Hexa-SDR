@@ -1,24 +1,26 @@
 # ==============================================================================
 # @file        Doxyfile
-# @brief       Doxygen configuration for the Novis Hexa-SDR (v2.1) repository.
+# @brief       Doxygen configuration for the Novis Hexa-SDR (v0.2.1-alpha).
 # @details     Generates searchable, cross-referenced HTML API documentation
-#              for the ESP32-S3 Arduino firmware (.ino, .h), shell setup script
-#              (.sh), and beginner Markdown manuals in ./assets/ (.md). Uses
+#              into assets/doxygen/html for the ESP32-S3 dual-core firmware
+#              (.ino, .h), bash setup script (.sh), GitHub Actions workflow
+#              (.yml), and beginner Markdown manuals in ./assets/. Uses only
 #              standard Doxygen parsers with zero external compiler engine
 #              dependencies.
 # @author      John Durham (KD8UFZ)
-# @version     2.1
+# @version     0.2.1-alpha
 # ==============================================================================
 
 # ==============================================================================
-# SECTION 1: PROJECT IDENTITY
-# Sets the title, version, and output directory for the generated HTML docs.
+# SECTION 1: PROJECT IDENTITY & OUTPUT LOCATION
+# Places all generated HTML docs under assets/doxygen so GitHub Actions can
+# publish them cleanly alongside index.html and ./assets/*.svg.
 # ==============================================================================
 DOXYFILE_ENCODING      = UTF-8
 PROJECT_NAME           = "Novis Hexa-SDR"
-PROJECT_NUMBER         = "v2.1"
-PROJECT_BRIEF          = "6-Band (80m-12m) 10W CW/SSB SDR Transceiver with 500 Hz Goertzel CW Decoder & USB-C CAT by John Durham (KD8UFZ)"
-OUTPUT_DIRECTORY       = docs/api
+PROJECT_NUMBER         = "v0.2.1-alpha"
+PROJECT_BRIEF          = "6-Band (80m-12m) 10W CW/SSB SDR Transceiver with Dual-Core 500 Hz Goertzel CW Decoder & USB-C CAT by John Durham (KD8UFZ)"
+OUTPUT_DIRECTORY       = assets/doxygen
 CREATE_SUBDIRS         = NO
 ALLOW_UNICODE_NAMES    = YES
 OUTPUT_LANGUAGE        = English
@@ -32,8 +34,8 @@ AUTOLINK_SUPPORT       = YES
 
 # ==============================================================================
 # SECTION 2: EXTRACTION BEHAVIOR
-# Documents every function, struct, enum, macro, and constant so students can
-# browse the entire firmware and toolchain with zero hidden gaps.
+# Documents every function, struct, enum, macro, script helper, and YAML step
+# so middle-school builders can browse the entire codebase with zero blind spots.
 # ==============================================================================
 EXTRACT_ALL            = YES
 EXTRACT_PRIVATE        = YES
@@ -53,14 +55,16 @@ WARN_IF_UNDOCUMENTED   = YES
 WARN_IF_DOC_ERROR      = YES
 
 # ==============================================================================
-# SECTION 3: INPUT FILES & LANGUAGE MAPPING
-# Arduino sketches (.ino) are C++ under the hood, and bash scripts (.sh) use
-# '#' comments just like Python. EXTENSION_MAPPING enables clean Doxygen docs
-# for both our ESP32-S3 firmware and our environment setup script.
+# SECTION 3: INPUT FILES & LANGUAGE EXTENSION MAPPING
+# Maps Arduino (.ino) to C++ and both shell (.sh) and GitHub Actions YAML
+# (.yml) to Python-style '#' comment parsing. Setting PYTHON_DOCSTRING = NO
+# ensures our Doxygen @file/@brief/@details blocks render cleanly without
+# tripping over Python docstring syntax rules.
 # ==============================================================================
 INPUT                  = README.md \
                          firmware \
                          scripts \
+                         .github/workflows \
                          assets/BUILD_MANUAL.md \
                          assets/BOM.md
 INPUT_ENCODING         = UTF-8
@@ -69,19 +73,21 @@ FILE_PATTERNS          = *.ino \
                          *.hpp \
                          *.cpp \
                          *.sh \
+                         *.yml \
                          *.md
 RECURSIVE              = YES
-EXCLUDE                = docs/api \
+EXCLUDE                = assets/doxygen \
                          build
 USE_MDFILE_AS_MAINPAGE = README.md
 
-# Map .ino files to C++ and .sh files to Python-style comment parsing
-EXTENSION_MAPPING      = ino=C++ sh=Python
+# Exact extension mapping and Python docstring setting for v0.2.1-alpha
+EXTENSION_MAPPING      = ino=C++ sh=Python yml=Python
+PYTHON_DOCSTRING       = NO
 
 # ==============================================================================
 # SECTION 4: SOURCE BROWSING
-# Embeds syntax-highlighted source code alongside the generated documentation
-# so learners can read the humanized comments directly in their web browser.
+# Embeds syntax-highlighted source code right inside the generated HTML pages
+# so students can read our humanized comments alongside the API reference.
 # ==============================================================================
 SOURCE_BROWSER         = YES
 INLINE_SOURCES         = NO
@@ -92,7 +98,6 @@ VERBATIM_HEADERS       = YES
 
 # ==============================================================================
 # SECTION 5: HTML OUTPUT SETTINGS
-# Builds a clean, searchable HTML documentation site under docs/api/html.
 # ==============================================================================
 GENERATE_HTML          = YES
 HTML_OUTPUT            = html
@@ -107,7 +112,6 @@ SEARCHENGINE           = YES
 
 # ==============================================================================
 # SECTION 6: DISABLE UNUSED OUTPUT FORMATS
-# Keep documentation builds fast by generating HTML only.
 # ==============================================================================
 GENERATE_LATEX         = NO
 GENERATE_RTF           = NO
@@ -116,8 +120,6 @@ GENERATE_XML           = NO
 
 # ==============================================================================
 # SECTION 7: PREPROCESSOR & MACRO EXPANSION
-# Expands macros so GPIO pins, Goertzel constants, and band frequencies appear
-# with their exact numeric values in the API reference.
 # ==============================================================================
 ENABLE_PREPROCESSING   = YES
 MACRO_EXPANSION        = YES

@@ -1,22 +1,21 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # @file        setup_env.sh
-# @brief       Automated toolchain & library installer for Novis Hexa-SDR (v2.1).
-# @details     Installs and configures arduino-cli, the official Espressif
-#              ESP32-S3 board package (standard Xtensa GCC toolchain), required
-#              Arduino libraries (TFT_eSPI, Etherkit Si5351, ESP32Encoder), and
-#              Doxygen. Automatically copies firmware/User_Setup.h into the
-#              TFT_eSPI library folder so the Hoysond 4.0" 320x480 ST7796S LCD
-#              works at 40 MHz SPI out of the box.
+# @brief       Automated toolchain installer for Novis Hexa-SDR (v0.2.1-alpha).
+# @details     Installs arduino-cli and doxygen ONLY, adds the official
+#              Espressif ESP32-S3 board package, installs required Arduino
+#              libraries (TFT_eSPI, Etherkit Si5351, ESP32Encoder), and copies
+#              firmware/User_Setup.h into TFT_eSPI so the Hoysond 4.0" 320x480
+#              ST7796S SPI LCD works at 40 MHz SPI out of the box.
 # @author      John Durham (KD8UFZ)
-# @version     2.1
+# @version     0.2.1-alpha
 # ==============================================================================
 
 set -euo pipefail
 
 # ==============================================================================
 # SECTION 1: RESOLVE REPOSITORY PATHS
-# Locates the repository root regardless of which directory you run this from.
+# Finds the repository root regardless of which directory you run this from.
 # ==============================================================================
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
@@ -35,12 +34,12 @@ print_banner() {
 }
 
 # ==============================================================================
-# @brief   Installs arduino-cli and doxygen using Homebrew (macOS) or apt/curl
-#          (Linux), keeping the build toolchain lightweight and GCC-based.
-# @return  0   On successful installation or if already present.
+# @brief   Installs arduino-cli and doxygen ONLY using Homebrew (macOS) or
+#          apt-get / official install script (Linux).
+# @return  0   On successful installation or if already installed.
 # ==============================================================================
 install_cli_tools() {
-  print_banner "Step 1: Checking arduino-cli & Doxygen"
+  print_banner "Step 1: Installing arduino-cli & Doxygen Only"
 
   if ! command -v arduino-cli >/dev/null 2>&1; then
     echo "Installing arduino-cli..."
@@ -59,9 +58,9 @@ install_cli_tools() {
     if command -v brew >/dev/null 2>&1; then
       brew install doxygen
     elif command -v apt-get >/dev/null 2>&1; then
-      sudo apt-get update && sudo apt-get install -y doxygen
+      sudo apt-get update && sudo apt-get install -y --no-install-recommends doxygen
     else
-      echo "Note: Please install doxygen via your package manager if you want HTML API docs."
+      echo "Note: Please install doxygen via your system package manager to build HTML API docs."
     fi
   else
     echo "Found doxygen: $(doxygen --version)"
@@ -70,8 +69,6 @@ install_cli_tools() {
 
 # ==============================================================================
 # @brief   Adds Espressif's board index and installs the ESP32-S3 core.
-# @details Required to compile and flash the ESP32-S3-DevKitC-1-N8R2 with
-#          native USB-CDC CAT & RTS/DTR support (CDCOnBoot=cdc).
 # @return  0   On successful core installation.
 # ==============================================================================
 install_esp32_core() {
@@ -85,7 +82,7 @@ install_esp32_core() {
 }
 
 # ==============================================================================
-# @brief   Installs all Arduino libraries required by the Novis Hexa-SDR v2.1.
+# @brief   Installs Arduino libraries needed by Novis Hexa-SDR v0.2.1-alpha.
 # @return  0   On successful library installation.
 # ==============================================================================
 install_arduino_libraries() {
@@ -99,12 +96,12 @@ install_arduino_libraries() {
 
 # ==============================================================================
 # @brief   Copies firmware/User_Setup.h into the local TFT_eSPI library folder.
-# @details Prevents the #1 beginner issue (blank white screen) by pre-wiring
+# @details Prevents the #1 beginner mistake (blank white screen) by pre-wiring
 #          the 40 MHz ST7796S SPI pins and TFT_MISO=-1 automatically.
 # @return  0   When copied or after printing the manual copy path.
 # ==============================================================================
 sync_tft_user_setup() {
-  print_banner "Step 4: Applying Novis Hexa-SDR v2.1 ST7796S Display Setup"
+  print_banner "Step 4: Applying Novis Hexa-SDR v0.2.1-alpha ST7796S Display Setup"
 
   local arduino_dir=""
   arduino_dir="$(arduino-cli config dump | awk '/user:/ {print $2; exit}')"
@@ -121,20 +118,20 @@ sync_tft_user_setup() {
 
 # ==============================================================================
 # @brief   Main script entry point.
-# @return  0   When the v2.1 development environment is ready.
+# @return  0   When the v0.2.1-alpha environment is ready.
 # ==============================================================================
 main() {
-  print_banner "Novis Hexa-SDR (v2.1) — Environment Setup by John Durham (KD8UFZ)"
+  print_banner "Novis Hexa-SDR (v0.2.1-alpha) — Setup by John Durham (KD8UFZ)"
   install_cli_tools
   install_esp32_core
   install_arduino_libraries
   sync_tft_user_setup
 
-  print_banner "All Done! Ready to Compile & Flash (with USB-C CAT Enabled)"
-  echo "Compile firmware:"
+  print_banner "All Done! Ready to Compile, Flash & Build Docs"
+  echo "Compile firmware (with native USB-C CAT enabled):"
   echo "  arduino-cli compile --fqbn esp32:esp32:esp32s3:FlashSize=8M,PSRAM=qspi,CDCOnBoot=cdc firmware/novis_hexa_sdr.ino"
   echo ""
-  echo "Generate HTML API docs:"
+  echo "Generate HTML API docs into assets/doxygen/html/:"
   echo "  doxygen Doxyfile"
 }
 

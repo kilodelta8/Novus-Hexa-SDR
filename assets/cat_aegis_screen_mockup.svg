@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 580" width="920" height="580" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <rect width="920" height="580" fill="#0d1117" rx="12" />
+  <text x="460" y="34" fill="#58a6ff" font-size="21" font-weight="bold" text-anchor="middle">NOVIS HEXA-SDR (v0.2.1-alpha) — CAT &amp; AEGIS-HF SCREEN MOCKUP</text>
+  <text x="460" y="56" fill="#8b949e" font-size="13" text-anchor="middle">480 × 320 ST7796S Active External-Control View • Single USB-C Cable (115200 8N1 + RTS/DTR PTT)</text>
+
+  
+  <rect x="130" y="76" width="660" height="444" rx="14" fill="#161b22" stroke="#30363d" stroke-width="3" />
+  
+  <rect x="160" y="94" width="600" height="400" fill="#010409" stroke="#1f6feb" stroke-width="2.5" />
+
+  
+  <rect x="162" y="96" width="596" height="28" fill="#0d1117" />
+  <text x="172" y="114" fill="#58a6ff" font-size="13" font-weight="bold">NOVIS HEXA-SDR v0.2.1</text>
+
+  
+  <rect x="355" y="100" width="168" height="20" rx="4" fill="#0f291e" stroke="#3fb950" stroke-width="1.2" />
+  <circle cx="367" cy="110" r="4" fill="#3fb950" />
+  <text x="445" y="114" fill="#3fb950" font-size="11" font-weight="bold" text-anchor="middle">CAT LINK: AEGIS-HF</text>
+
+  
+  <rect x="530" y="100" width="96" height="20" rx="4" fill="#21262d" stroke="#bc8cff" stroke-width="1" />
+  <text x="578" y="114" fill="#bc8cff" font-size="10" font-weight="bold" text-anchor="middle">EXT-DATA ON</text>
+  <text x="748" y="114" fill="#e3b341" font-size="12" font-weight="bold" text-anchor="end">12.5V</text>
+
+  
+  <rect x="162" y="126" width="596" height="36" fill="#0b192c" stroke="#388bfd" stroke-width="1.5" />
+  <rect x="168" y="132" width="84" height="24" rx="4" fill="#1f6feb" />
+  <text x="210" y="148" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">CW 500Hz</text>
+  <text x="262" y="149" fill="#ffffff" font-family="Consolas, Monaco, monospace" font-size="15" font-weight="bold">AEGIS://KD8UFZ/BEACON 73 DE W8DIZ K</text>
+  <rect x="744" y="135" width="8" height="18" fill="#3fb950" />
+
+  <line x1="160" y1="164" x2="760" y2="164" stroke="#1f6feb" stroke-width="2" />
+
+  
+  <text x="174" y="192" fill="#ffffff" font-size="17" font-weight="bold">MODE: CW-DATA</text>
+  <text x="174" y="218" fill="#79c0ff" font-size="15" font-weight="bold">BAND: 40m [IAMBIC]</text>
+  <text x="174" y="241" fill="#8b949e" font-size="12">RELAY #2 LOCKED • 10W PA</text>
+
+  
+  <text x="746" y="208" fill="#3fb950" font-family="Consolas, Monaco, monospace" font-size="37" font-weight="bold" text-anchor="end">7.042.50</text>
+  <text x="746" y="232" fill="#bc8cff" font-size="13" font-weight="bold" text-anchor="end">VFO LOCKED BY CAT (FA00007042500;)</text>
+
+  <line x1="160" y1="254" x2="760" y2="254" stroke="#30363d" stroke-width="1.5" />
+
+  
+  <text x="174" y="276" fill="#c9d1d9" font-size="12" font-weight="bold">RX SIGNAL / TX FORWARD POWER &amp; SWR:</text>
+  <rect x="174" y="283" width="415" height="20" rx="4" fill="#161b22" stroke="#30363d" stroke-width="1.5" />
+  <rect x="176" y="285" width="340" height="16" rx="3" fill="#3fb950" />
+  <rect x="518" y="285" width="45" height="16" rx="2" fill="#e3b341" />
+  <text x="602" y="298" fill="#3fb950" font-size="13" font-weight="bold">TX 9.8W | 1.1:1</text>
+
+  <line x1="160" y1="316" x2="760" y2="316" stroke="#1f6feb" stroke-width="2" />
+
+  
+  <text x="174" y="338" fill="#e3b341" font-size="13" font-weight="bold">USB-CDC CAT &amp; AEGIS-HF CONTROL MONITOR (115200 8N1):</text>
+
+  
+  <rect x="174" y="348" width="128" height="24" rx="4" fill="#2d1215" stroke="#f85149" stroke-width="1.5" />
+  <text x="238" y="364" fill="#ff7b72" font-size="11" font-weight="bold" text-anchor="middle">RTS PTT: KEYED</text>
+
+  <rect x="312" y="348" width="128" height="24" rx="4" fill="#161b22" stroke="#58a6ff" stroke-width="1.2" />
+  <text x="376" y="364" fill="#58a6ff" font-size="11" font-weight="bold" text-anchor="middle">DTR CW: READY</text>
+
+  <rect x="450" y="348" width="142" height="24" rx="4" fill="#0f291e" stroke="#3fb950" stroke-width="1.2" />
+  <text x="521" y="364" fill="#3fb950" font-size="11" font-weight="bold" text-anchor="middle">TX BIAS: 10.0W</text>
+
+  <rect x="602" y="348" width="144" height="24" rx="4" fill="#161b22" stroke="#e3b341" stroke-width="1.2" />
+  <text x="674" y="364" fill="#e3b341" font-size="11" font-weight="bold" text-anchor="middle">SPKR: 8Ω MUTE-TX</text>
+
+  
+  <rect x="174" y="380" width="572" height="68" rx="5" fill="#0d1117" stroke="#30363d" stroke-width="1.2" />
+  <text x="184" y="398" fill="#79c0ff" font-family="Consolas, Monaco, monospace" font-size="12">RX &lt;- FA00007042500; MD3; TX1;   [aegis-hf tuned 40m &amp; keyed PA]</text>
+  <text x="184" y="416" fill="#3fb950" font-family="Consolas, Monaco, monospace" font-size="12">TX -&gt; IF00007042500     +000000300000;   [Telemetry ACK sent]</text>
+  <text x="184" y="434" fill="#c9d1d9" font-family="Consolas, Monaco, monospace" font-size="12">PKT : AEGIS-HF FRAME SYNC OK • GOERTZEL 500Hz LOCKED</text>
+
+  
+  <rect x="170" y="458" width="110" height="26" rx="4" fill="#21262d" stroke="#58a6ff" /><text x="225" y="475" fill="#58a6ff" font-size="11" font-weight="bold" text-anchor="middle">CAT LOCK</text>
+  <rect x="288" y="458" width="110" height="26" rx="4" fill="#1f6feb" stroke="#79c0ff" /><text x="343" y="475" fill="#ffffff" font-size="11" font-weight="bold" text-anchor="middle">AEGIS-DATA</text>
+  <rect x="406" y="458" width="110" height="26" rx="4" fill="#21262d" stroke="#58a6ff" /><text x="461" y="475" fill="#58a6ff" font-size="11" font-weight="bold" text-anchor="middle">PWR 0.1-10W</text>
+  <rect x="524" y="458" width="110" height="26" rx="4" fill="#21262d" stroke="#58a6ff" /><text x="579" y="475" fill="#58a6ff" font-size="11" font-weight="bold" text-anchor="middle">CLR LOG</text>
+  <rect x="642" y="458" width="106" height="26" rx="4" fill="#3d1418" stroke="#f85149" /><text x="695" y="475" fill="#ff7b72" font-size="11" font-weight="bold" text-anchor="middle">ABORT TX</text>
+
+  
+  <line x1="72" y1="144" x2="162" y2="144" stroke="#388bfd" stroke-width="2" stroke-dasharray="4,3" />
+  <text x="66" y="138" fill="#58a6ff" font-size="11" font-weight="bold" text-anchor="end">TOP CW STRIP</text>
+  <text x="66" y="152" fill="#8b949e" font-size="10" text-anchor="end">500 Hz Marquee</text>
+
+  <line x1="760" y1="360" x2="825" y2="360" stroke="#f85149" stroke-width="2" stroke-dasharray="4,3" />
+  <text x="830" y="355" fill="#ff7b72" font-size="11" font-weight="bold">USB-C LINES</text>
+  <text x="830" y="369" fill="#8b949e" font-size="10">RTS=PTT, DTR=CW</text>
+
+  <text x="460" y="554" fill="#8b949e" font-size="12" text-anchor="middle">Designed by John Durham (KD8UFZ) • Open-Source Amateur Radio Education Project</text>
+</svg>

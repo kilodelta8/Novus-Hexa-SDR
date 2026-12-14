@@ -1,28 +1,25 @@
 /**
  * ============================================================================
  * @file        novis_hexa_sdr.ino
- * @brief       Complete ESP32-S3 transceiver firmware for Novis Hexa-SDR (v2.1).
- * @details     Controls the 6-band (80m, 40m, 20m, 17m, 15m, 12m) CW, SSB, and
- *              EXT-DATA Software-Defined Radio transceiver designed by
- *              John Durham (KD8UFZ).
+ * @brief       Dual-core ESP32-S3 transceiver firmware for Novis Hexa-SDR
+ *              (v0.2.1-alpha).
+ * @details     Controls the 6-band (80m, 40m, 20m, 17m, 15m, 12m) CW and SSB
+ *              Software-Defined Radio transceiver designed by John Durham
+ *              (KD8UFZ).
  *
- *              Key v2.1 Features:
- *              - Top-of-Screen 500 Hz Goertzel CW Decoder Strip (Y = 26..52,
- *                full 480 px width) locked to 500.0 Hz (fs = 10000.0 Hz, N = 100).
- *              - Zero-Cost ($0.00) USB-CDC Serial CAT Engine (115200 baud)
- *                supporting Kenwood/Elecraft ASCII commands (FA, MD, TX, RX,
- *                IF, ID, AE) plus hardware RTS (PTT) & DTR (CW) line polling
- *                for aegis-hf, KiloCW, WSJT-X, JS8Call, and FLRIG.
- *              - Dedicated Aegis-HF / External Data Mode (EXT-DATA) that
- *                bypasses mic compression, flattens RX filtering, and lights
- *                up the live [CAT: AEGIS-HF] status badge on the 4.0" LCD.
- *              - Boot-time auto-detection of mono TS Straight Key vs. stereo
- *                TRS Iambic Paddles on GPIO 8 (Tip) and GPIO 9 (Ring).
- *              - 0.1 W - 10.0 W IRF510 Class-E PA with FT37-43 SWR/Power
- *                telemetry (GPIO 34/35) and automatic SWR > 3.0:1 foldback.
+ *              Dual-Core FreeRTOS Task Split (ESP32-S3-DevKitC-1-N8R2):
+ *              - Core 0 (DSP Task): Runs the locked 500.0 Hz Goertzel CW
+ *                decoder (SAMPLING_FREQUENCY = 10000.0, N = 100) and samples
+ *                the LM358AP I/Q baseband pre-amp for the S-meter & waterfall.
+ *              - Core 1 (Control & UI Loop): Services the zero-cost USB-CDC
+ *                CAT engine (115200 baud: FA, MD, TX, RX, IF, ID020; plus
+ *                hardware RTS/DTR polling for aegis-hf, KiloCW, WSJT-X,
+ *                JS8Call, FLRIG), auto-detected TS/TRS CW keyer, 6-band
+ *                Omron G5V-2-DC5 relays, Si5351A clock synth, IRF510 Class-E
+ *                PA, FT37-43 SWR bridge, and 40 MHz ST7796S display.
  *
  * @author      John Durham (KD8UFZ)
- * @version     2.1
+ * @version     0.2.1-alpha
  * ============================================================================
  */
 
@@ -101,11 +98,11 @@ constexpr uint8_t PIN_ADC_SWR_REV   = 35; /**< Kit B Reflected RF voltage     */
 // ============================================================================
 
 /**
- * @name Locked 500 Hz Goertzel DSP Parameters
- * Why 500.0 Hz with fs = 10000.0 Hz and N = 100?
- * k = (N * f_target) / fs = (100 * 500) / 10000 = 5.000 (an exact integer!).
- * That means our 10 ms Goertzel window lands dead-center on a single frequency
- * bin with zero spectral leakage and crisp rejection of nearby stations!
+ * @name Locked 500 Hz Goertzel DSP Parameters (Pinned to Core 0)
+ * Why 500.0 Hz with SAMPLING_FREQUENCY = 10000.0 and N = 100?
+ * k = (100 * 500.0) / 10000.0 = 5.000 (an exact integer bin!).
+ * That gives us a crisp 10 ms tone detector centered right on 500.0 Hz with
+ * zero spectral leakage, even when adjacent stations are nearby!
  */
 ///@{
 constexpr float    TARGET_FREQUENCY   = 500.0f;   /**< Locked CW tone (500 Hz) */
@@ -114,14 +111,14 @@ constexpr uint16_t GOERTZEL_N         = 100;      /**< 10 ms block (100 samps) *
 constexpr uint16_t CW_BANNER_MAX_COLS = 36;       /**< Visible chars on banner */
 ///@}
 
-/** @brief Operating modes supported by the Novis Hexa-SDR v2.1. */
+/** @brief Operating modes supported by the Novis Hexa-SDR v0.2.1-alpha. */
 enum RadioMode : uint8_t {
   MODE_CW  = 0, /**< Continuous Wave (Morse Code, 500 Hz pitch)               */
   MODE_LSB = 1, /**< Lower Sideband (80m & 40m default)                       */
   MODE_USB = 2  /**< Upper Sideband (20m, 17m, 15m, 12m default)              */
 };
 
-/** @brief Boot-time auto-detected CW key hardware on the 3.5mm TRS jack. */
+/** @brief Auto-detected CW key hardware on the right-wall 3.5mm TRS jack. */
 enum KeyerType : uint8_t {
   KEYER_STRAIGHT = 0, /**< Mono TS plug (Ring GPIO 9 shorted to GND at boot)  */
   KEYER_IAMBIC   = 1  /**< Stereo TRS dual-lever paddles                      */
@@ -137,7 +134,7 @@ struct BandConfig {
   uint8_t     relayPin;      /**< GPIO driving this band's Omron G5V-2-DC5    */
 };
 
-/** @brief Locked v2.1 6-Band HF table (80m replaces 10m on 6 relays). */
+/** @brief Locked 6-Band HF table (80m replaces 10m on the 6-relay matrix). */
 constexpr uint8_t NUM_BANDS = 6;
 const BandConfig BANDS[NUM_BANDS] = {
   { "80m",  3500000UL,  4000000UL,  3573000UL, MODE_LSB, PIN_RELAY_80M },
@@ -164,13 +161,15 @@ constexpr uint32_t CAT_ACTIVE_MS     = 8000UL;  /**< Show CAT badge timeout   */
 constexpr uint16_t SPECTRUM_BINS     = 120;     /**< Horizontal scope bars    */
 
 // ============================================================================
-// SECTION 3: GLOBAL HARDWARE OBJECTS & LIVE TRANSCEIVER STATE
+// SECTION 3: GLOBAL HARDWARE OBJECTS, DUAL-CORE LOCK & TRANSCEIVER STATE
 // ============================================================================
 TFT_eSPI     tft;                       /**< 4.0" 320x480 ST7796S SPI LCD     */
 Si5351       si5351;                    /**< Socketed I2C clock synthesizer   */
 ESP32Encoder vfoEncoder;                /**< Bourns quadrature VFO encoder    */
+portMUX_TYPE dspMux = portMUX_INITIALIZER_UNLOCKED; /**< Core 0 <-> 1 lock   */
+TaskHandle_t dspTaskHandle = nullptr;   /**< FreeRTOS Core 0 DSP task handle  */
 
-/** @brief Complete live operating state of the Novis Hexa-SDR v2.1. */
+/** @brief Live transceiver state shared safely across Core 0 & Core 1. */
 struct RadioState {
   uint8_t   bandIndex      = 1;           /**< Startup on 40m                 */
   uint32_t  freqHz         = 7074000UL;   /**< Current VFO frequency in Hz    */
@@ -180,23 +179,23 @@ struct RadioState {
   KeyerType keyerType      = KEYER_IAMBIC;/**< Auto-detected at boot          */
   uint8_t   cwWpm          = 18;          /**< Iambic keyer speed (WPM)       */
   bool      extDataMode    = false;       /**< Aegis-HF EXT-DATA bypass mode  */
-  bool      catActive      = false;       /**< True when USB CAT is active    */
+  bool      catActive      = false;       /**< True when USB CAT/RTS/DTR live */
   bool      catTxRequest   = false;       /**< TX requested by CAT TX; cmd    */
-  bool      isTransmitting = false;       /**< True while PA is actively TX   */
+  volatile bool isTransmitting = false;   /**< True while PA is actively TX   */
   bool      swrFoldback    = false;       /**< True if SWR > 3.0:1 triggered  */
   float     fwdWatts       = 0.0f;        /**< Measured Forward RF power (W)  */
   float     refWatts       = 0.0f;        /**< Measured Reflected RF power(W) */
   float     swr            = 1.0f;        /**< Standing Wave Ratio            */
-  uint8_t   sMeterLevel    = 0;           /**< RX S-meter bars (0..12)        */
+  volatile uint8_t sMeterLevel = 0;       /**< RX S-meter bars (0..12)        */
   int64_t   lastEncCount   = 0;           /**< Previous encoder detent count  */
   uint32_t  lastCwKeyMs    = 0;           /**< Timestamp for CW break-in hang */
-  uint32_t  lastCatCmdMs   = 0;           /**< Timestamp of last USB CAT cmd  */
+  uint32_t  lastCatCmdMs   = 0;           /**< Timestamp of last CAT/RTS/DTR  */
   uint32_t  lastUiMs       = 0;           /**< Throttled UI repaint timer     */
   bool      uiDirty        = true;        /**< Forces header & dial repaint   */
-  bool      cwBannerDirty  = true;        /**< Forces top CW strip repaint    */
+  volatile bool cwBannerDirty = true;     /**< Forces top CW strip repaint    */
 } radio;
 
-/** @brief Live state for the 500 Hz Goertzel CW decoder & scrolling strip. */
+/** @brief Live state for the Core 0 500 Hz Goertzel CW decoder. */
 struct CwDecoderState {
   float    coeff          = 0.0f;         /**< Precomputed 2*cos(2*pi*k/N)    */
   float    noiseFloor     = 2000.0f;      /**< Adaptive threshold baseline    */
@@ -216,7 +215,7 @@ uint8_t catBufLen = 0;
 
 /** @brief Live spectrum & waterfall state. */
 uint8_t  spectrumBins[SPECTRUM_BINS];
-uint16_t waterfallRowY = 226;
+uint16_t waterfallRowY = 228;
 
 // ============================================================================
 // SECTION 4: HARDWARE CONTROL (RELAYS, SI5351A, CLASS-E PA, EXT-DATA)
@@ -225,7 +224,7 @@ uint16_t waterfallRowY = 226;
 /**
  * @brief   Energizes the Omron G5V-2-DC5 relay for the chosen HF band.
  * @details Uses break-before-make switching so two filter lanes are never
- *          connected in parallel.
+ *          connected at the same instant.
  * @param   bandIdx Band index (0 = 80m .. 5 = 12m).
  * @return  void
  */
@@ -242,9 +241,9 @@ void selectBandRelay(uint8_t bandIdx) {
 
 /**
  * @brief   Programs the Si5351A clock synthesizer for RX (4x LO) or TX (1x).
- * @details CLK0 runs at 4x the tuned frequency to feed the CD74AC74E quadrature
- *          divider (0/90/180/270 deg) for the FST3253 Tayloe mixer. CLK1 runs
- *          at 1x on transmit to drive the CD74ACT08E + IRF510 Class-E PA.
+ * @details CLK0 outputs 4x the tuned frequency into the CD74AC74E quadrature
+ *          divider for the FST3253 Tayloe mixer. CLK1 outputs 1x on transmit
+ *          to drive the CD74ACT08E + IRF510 Class-E PA.
  * @param   freqHz Target operating frequency in Hertz.
  * @param   txMode True for TX carrier (CLK1), false for RX 4x LO (CLK0).
  * @return  void
@@ -266,8 +265,7 @@ void updateSi5351Frequency(uint32_t freqHz, bool txMode) {
 
 /**
  * @brief   Sets the Class-E PA output power (0.1 W to 10.0 W) via PWM drive.
- * @details Automatically caps power to 0.5 W if high-SWR (> 3.0:1) foldback
- *          is active so the IRF510 MOSFET stays safe.
+ * @details Caps output to 0.5 W if high-SWR (> 3.0:1) foldback has tripped.
  * @param   watts Desired transmit output power in Watts.
  * @return  void
  */
@@ -331,7 +329,7 @@ void switchBand(uint8_t newBandIdx) {
 
 /**
  * @brief   Tunes to an exact frequency (used by USB CAT FA commands),
- *          automatically clicking the matching band relay if needed!
+ *          automatically switching the matching Omron band relay if needed.
  * @param   targetHz Requested frequency in Hertz.
  * @return  bool True if frequency fell inside one of the 6 legal HF bands.
  */
@@ -353,9 +351,8 @@ bool tuneToFrequencyHz(uint32_t targetHz) {
 
 /**
  * @brief   Toggles Aegis-HF / External Data Mode (EXT-DATA).
- * @details When enabled, bypasses voice mic compression, flattens RX audio
- *          filtering for clean digital waterfall decoding (aegis-hf, WSJT-X,
- *          JS8Call), and activates the [CAT: AEGIS-HF] display badge.
+ * @details Bypasses voice mic compression, flattens RX filtering, and lights
+ *          up the live [CAT: AEGIS-HF] status badge on the LCD.
  * @param   enable True to enable EXT-DATA mode, false for standard voice/CW.
  * @return  void
  */
@@ -369,12 +366,11 @@ void setExtDataMode(bool enable) {
 }
 
 // ============================================================================
-// SECTION 5: TOP-OF-SCREEN 500 Hz GOERTZEL CW DECODER ENGINE
+// SECTION 5: CORE 0 DUAL-CORE DSP TASK (500 Hz GOERTZEL CW + SPECTRUM)
 // ============================================================================
 
 /**
- * @brief   Initializes the 500.0 Hz Goertzel DSP filter coefficient.
- * @details Computes k = round(N * 500.0 / 10000.0) = 5 and coeff = 2*cos(w).
+ * @brief   Precomputes the 500.0 Hz Goertzel DSP filter coefficient.
  * @return  void
  */
 void initGoertzelCwDecoder() {
@@ -386,20 +382,21 @@ void initGoertzelCwDecoder() {
 
 /**
  * @brief   Appends one decoded ASCII character to the right-to-left scrolling
- *          top-of-screen CW banner buffer.
- * @param   ch Decoded ASCII character ('A'-'Z', '0'-'9', punctuation, or ' ').
+ *          top-of-screen CW banner buffer (thread-safe across cores).
+ * @param   ch Decoded ASCII character.
  * @return  void
  */
 void appendDecodedCwChar(char ch) {
-  // Shift the 36-character line left by 1 column so new text enters on the right
+  portENTER_CRITICAL(&dspMux);
   memmove(cwDec.scrollLine, cwDec.scrollLine + 1, CW_BANNER_MAX_COLS - 1);
   cwDec.scrollLine[CW_BANNER_MAX_COLS - 1] = ch;
   cwDec.scrollLine[CW_BANNER_MAX_COLS]     = '\0';
   radio.cwBannerDirty = true;
+  portEXIT_CRITICAL(&dspMux);
 }
 
 /**
- * @brief   Translates a dot/dash Morse string (e.g. "-.-.") into an ASCII char.
+ * @brief   Translates a dot/dash Morse code string into an ASCII character.
  * @param   code Null-terminated string of '.' and '-' characters.
  * @return  char Decoded character, or '?' if unrecognized.
  */
@@ -416,7 +413,6 @@ char lookupMorseChar(const char* code) {
     {"----.",'9'}, {"-..-.",'/'}, {"..--..",'?'},{".-.-.-",'.'},{"--..--",','},
     {"-...-",'='}, {".-.-.",'+'}
   };
-
   for (size_t i = 0; i < sizeof(TABLE) / sizeof(TABLE[0]); ++i) {
     if (strcmp(code, TABLE[i].pattern) == 0) {
       return TABLE[i].ch;
@@ -427,18 +423,10 @@ char lookupMorseChar(const char* code) {
 
 /**
  * @brief   Runs one 10 ms (N = 100 @ 10 kHz) Goertzel 500 Hz tone detection
- *          block and updates the Morse state machine.
- * @details Samples the LM358AP I-channel baseband audio around its 1.65 V
- *          midpoint (2048), measures exact energy at 500.0 Hz, adapts the
- *          detection threshold to band noise, and decodes dits, dahs, letter
- *          gaps, and word spaces automatically!
+ *          block and updates the adaptive Morse code state machine.
  * @return  void
  */
 void runGoertzelCwBlock() {
-  if (radio.isTransmitting) {
-    return;
-  }
-
   float q0 = 0.0f, q1 = 0.0f, q2 = 0.0f;
   const uint32_t samplePeriodUs = static_cast<uint32_t>(1000000.0f / SAMPLING_FREQUENCY);
 
@@ -449,36 +437,31 @@ void runGoertzelCwBlock() {
     q2 = q1;
     q1 = q0;
     while (micros() - t0 < samplePeriodUs) {
-      // Pace precisely at 10,000 samples/sec (100 us per sample)
+      // Pace at exactly 10,000 samples/sec (100 us per sample)
     }
   }
 
-  float magnitudeSq = q1 * q1 + q2 * q2 - q1 * q2 * cwDec.coeff;
-  float magnitude   = sqrtf(max(magnitudeSq, 0.0f));
-
-  // Slowly track ambient band noise so weak and strong CW stations both decode
+  float magnitude = sqrtf(max(q1 * q1 + q2 * q2 - q1 * q2 * cwDec.coeff, 0.0f));
   cwDec.noiseFloor = (cwDec.noiseFloor * 0.96f) + (magnitude * 0.04f);
   float threshold  = max(cwDec.noiseFloor * 2.4f, 4500.0f);
   bool  toneNow    = (magnitude > threshold);
 
   if (toneNow != cwDec.toneLocked) {
+    portENTER_CRITICAL(&dspMux);
     cwDec.toneLocked = toneNow;
     radio.cwBannerDirty = true;
+    portEXIT_CRITICAL(&dspMux);
   }
 
-  uint32_t nowMs   = millis();
-  uint32_t durMs   = nowMs - cwDec.stateChangeMs;
+  uint32_t nowMs = millis();
+  uint32_t durMs = nowMs - cwDec.stateChangeMs;
 
-  // Detect rising/falling edges of the 500 Hz tone
   if (toneNow != cwDec.lastToneState) {
     if (cwDec.lastToneState && !toneNow) {
-      // Tone just ENDED -> classify as Dit ('.') or Dah ('-')
       if (durMs >= 20UL && cwDec.morseLen < 7) {
         bool isDash = (durMs > static_cast<uint32_t>(cwDec.avgDitMs * 2.1f));
         cwDec.morseBuf[cwDec.morseLen++] = isDash ? '-' : '.';
         cwDec.morseBuf[cwDec.morseLen]   = '\0';
-
-        // Gently adapt dit speed to match the sender's WPM
         float estDit = isDash ? (durMs / 3.0f) : static_cast<float>(durMs);
         cwDec.avgDitMs = constrain(cwDec.avgDitMs * 0.85f + estDit * 0.15f, 35.0f, 150.0f);
       }
@@ -486,7 +469,6 @@ void runGoertzelCwBlock() {
     cwDec.lastToneState = toneNow;
     cwDec.stateChangeMs = nowMs;
   } else if (!toneNow) {
-    // Silence gap -> check for end-of-character or end-of-word space
     if (cwDec.morseLen > 0 && durMs > static_cast<uint32_t>(cwDec.avgDitMs * 2.4f)) {
       appendDecodedCwChar(lookupMorseChar(cwDec.morseBuf));
       cwDec.morseLen     = 0;
@@ -499,14 +481,63 @@ void runGoertzelCwBlock() {
   }
 }
 
+/**
+ * @brief   Samples LM358AP I/Q baseband audio for the S-meter & waterfall.
+ * @return  void
+ */
+void sampleBasebandSpectrum() {
+  uint32_t energySum = 0;
+  uint8_t  localBins[SPECTRUM_BINS];
+
+  for (uint16_t i = 0; i < SPECTRUM_BINS; ++i) {
+    int32_t iVal = analogRead(PIN_ADC_I) - 2048;
+    int32_t qVal = analogRead(PIN_ADC_Q) - 2048;
+    uint32_t mag = static_cast<uint32_t>(sqrtf(static_cast<float>(iVal * iVal + qVal * qVal)));
+    uint8_t  bar = static_cast<uint8_t>(constrain(mag / 26U, 2U, 62U));
+    localBins[i] = static_cast<uint8_t>((spectrumBins[i] * 3U + bar) / 4U);
+    energySum += mag;
+  }
+
+  portENTER_CRITICAL(&dspMux);
+  memcpy(spectrumBins, localBins, SPECTRUM_BINS);
+  radio.sMeterLevel = static_cast<uint8_t>(constrain((energySum / SPECTRUM_BINS) / 140U, 0U, 12U));
+  portEXIT_CRITICAL(&dspMux);
+}
+
+/**
+ * @brief   FreeRTOS task pinned to ESP32-S3 Core 0 for dedicated real-time DSP.
+ * @details Running Goertzel 500 Hz CW decoding on Core 0 guarantees rock-solid
+ *          10 kHz sampling timing even while Core 1 repaints the 4.0" screen
+ *          or processes USB-C CAT commands!
+ * @param   pvParameters Unused FreeRTOS task parameter.
+ * @return  void
+ */
+void dspCore0Task(void* pvParameters) {
+  (void)pvParameters;
+  uint8_t blockCount = 0;
+
+  for (;;) {
+    if (!radio.isTransmitting) {
+      runGoertzelCwBlock();
+      if (++blockCount >= 4) {
+        blockCount = 0;
+        sampleBasebandSpectrum();
+      }
+    } else {
+      vTaskDelay(pdMS_TO_TICKS(10));
+    }
+    vTaskDelay(pdMS_TO_TICKS(1));
+  }
+}
+
 // ============================================================================
 // SECTION 6: ZERO-COST USB-CDC CAT & HARDWARE RTS/DTR ENGINE (AEGIS-HF)
 // ============================================================================
 
 /**
  * @brief   Processes one complete ';' terminated Kenwood/Elecraft CAT command.
- * @details Supports FA (VFO Hz), MD (mode), TX/RX (key/unkey), IF (38-char
- *          status frame), ID (radio ID), and AE (Aegis-HF EXT-DATA toggle).
+ * @details Supports FA (11-digit VFO Hz), MD (1=LSB, 2=USB, 3=CW), TX/RX
+ *          (key/unkey), IF (38-char status frame), and ID (returns ID020;).
  * @param   cmd Null-terminated ASCII command string without trailing ';'.
  * @return  void
  */
@@ -519,7 +550,7 @@ void executeCatCommand(const char* cmd) {
   radio.lastCatCmdMs = millis();
   radio.uiDirty      = true;
 
-  // FA: Get or Set VFO-A Frequency in Hertz (11 digits, e.g., FA00007074000;)
+  // FA: Get or Set VFO-A Frequency in 11-digit Hz (e.g., FA00007074000;)
   if (strncmp(cmd, "FA", 2) == 0) {
     if (cmd[2] == '\0') {
       Serial.printf("FA%011lu;", radio.freqHz);
@@ -530,17 +561,16 @@ void executeCatCommand(const char* cmd) {
     return;
   }
 
-  // MD: Get or Set Operating Mode (1=LSB, 2=USB, 3=CW, 6=EXT-DATA)
+  // MD: Get or Set Operating Mode (1=LSB, 2=USB, 3=CW)
   if (strncmp(cmd, "MD", 2) == 0) {
     if (cmd[2] == '\0') {
-      uint8_t mCode = radio.extDataMode ? 6 :
-                      (radio.mode == MODE_LSB ? 1 : (radio.mode == MODE_USB ? 2 : 3));
+      uint8_t mCode = (radio.mode == MODE_LSB) ? 1 : ((radio.mode == MODE_USB) ? 2 : 3);
       Serial.printf("MD%u;", mCode);
     } else {
       char m = cmd[2];
-      if (m == '1') { radio.mode = MODE_LSB; radio.extDataMode = false; }
-      else if (m == '2') { radio.mode = MODE_USB; radio.extDataMode = false; }
-      else if (m == '3') { radio.mode = MODE_CW;  radio.extDataMode = false; }
+      if (m == '1')      { radio.mode = MODE_LSB; }
+      else if (m == '2') { radio.mode = MODE_USB; }
+      else if (m == '3') { radio.mode = MODE_CW;  }
       else if (m == '6' || m == '9') { radio.mode = MODE_USB; setExtDataMode(true); }
       radio.uiDirty = true;
     }
@@ -559,43 +589,28 @@ void executeCatCommand(const char* cmd) {
     return;
   }
 
-  // ID: Radio Identifier (Elecraft K3 / Kenwood TS-480 compatible)
+  // ID: Radio Identifier returning ID020; (Kenwood/Elecraft compatible)
   if (strncmp(cmd, "ID", 2) == 0) {
-    Serial.print("ID019;");
+    Serial.print("ID020;");
     return;
   }
 
   // IF: Standard 38-character Transceiver Status Frame
   if (strncmp(cmd, "IF", 2) == 0) {
-    uint8_t mCode = radio.extDataMode ? 6 :
-                    (radio.mode == MODE_LSB ? 1 : (radio.mode == MODE_USB ? 2 : 3));
+    uint8_t mCode = (radio.mode == MODE_LSB) ? 1 : ((radio.mode == MODE_USB) ? 2 : 3);
     Serial.printf("IF%011lu     +0000000000%u%u0000000;",
                   radio.freqHz,
                   radio.isTransmitting ? 1 : 0,
                   mCode);
     return;
   }
-
-  // AE: Dedicated Aegis-HF EXT-DATA Toggle (AE; query, AE1; ON, AE0; OFF)
-  if (strncmp(cmd, "AE", 2) == 0) {
-    if (cmd[2] == '\0') {
-      Serial.printf("AE%u;", radio.extDataMode ? 1 : 0);
-    } else {
-      setExtDataMode(cmd[2] == '1');
-    }
-    return;
-  }
 }
 
 /**
- * @brief   Polls incoming USB-CDC serial bytes and hardware RTS/DTR lines.
- * @details Hardware line control gives zero-latency PTT (RTS) and CW keying
- *          (DTR) for aegis-hf, KiloCW, WSJT-X, JS8Call, and FLRIG with $0.00
- *          extra hardware!
+ * @brief   Polls incoming USB-CDC serial bytes and updates CAT activity state.
  * @return  void
  */
 void pollUsbCatAndHardwareLines() {
-  // 1. Read incoming ASCII CAT characters over native USB-C Serial
   while (Serial.available() > 0) {
     char c = static_cast<char>(Serial.read());
     if (c == ';') {
@@ -607,7 +622,15 @@ void pollUsbCatAndHardwareLines() {
     }
   }
 
-  // 2. Expire [CAT: AEGIS-HF] badge if idle and EXT-DATA is off
+  // Keep [CAT: AEGIS-HF] badge alive if hardware RTS or DTR lines are active
+  if (Serial && (Serial.rts() || Serial.dtr())) {
+    if (!radio.catActive) {
+      radio.uiDirty = true;
+    }
+    radio.catActive    = true;
+    radio.lastCatCmdMs = millis();
+  }
+
   if (radio.catActive && !radio.extDataMode &&
       (millis() - radio.lastCatCmdMs > CAT_ACTIVE_MS)) {
     radio.catActive = false;
@@ -621,8 +644,7 @@ void pollUsbCatAndHardwareLines() {
 
 /**
  * @brief   Auto-detects mono TS Straight Key vs. stereo TRS Iambic Paddles.
- * @details On the right-wall 3.5mm TRS jack (Tip=GPIO 8, Ring=GPIO 9), a mono
- *          TS plug shorts Ring (GPIO 9) directly to ground at boot!
+ * @details A mono TS plug grounds Ring (GPIO 9) at boot -> Straight Key Mode!
  * @return  KeyerType KEYER_STRAIGHT if GPIO 9 reads LOW, else KEYER_IAMBIC.
  */
 KeyerType detectKeyerAtBoot() {
@@ -653,9 +675,8 @@ void sendIambicElement(bool isDash) {
  * @return  void
  */
 void handleKeyingAndPtt() {
-  // Check hardware USB-CDC RTS (PTT) and DTR (CW) lines when host is connected
   bool usbConnected = static_cast<bool>(Serial);
-  bool usbRtsPtt    = usbConnected && radio.extDataMode && Serial.rts();
+  bool usbRtsPtt    = usbConnected && Serial.rts();
   bool usbDtrCw     = usbConnected && (radio.mode == MODE_CW) && Serial.dtr();
 
   if (radio.catTxRequest || usbRtsPtt) {
@@ -663,13 +684,11 @@ void handleKeyingAndPtt() {
     return;
   }
 
-  // Voice / EXT-DATA modes: Hand Mic PTT (GX16-4 active-low)
   if (radio.mode == MODE_LSB || radio.mode == MODE_USB) {
     setTransmitState(digitalRead(PIN_PTT_IN) == LOW);
     return;
   }
 
-  // CW Mode: Straight Key, Iambic Paddles, or USB DTR CW Keying
   bool dotPressed  = (digitalRead(PIN_KEY_DOT_TIP) == LOW) || usbDtrCw;
   bool dashPressed = (digitalRead(PIN_KEY_DASH_RING) == LOW);
 
@@ -698,7 +717,7 @@ void handleKeyingAndPtt() {
 }
 
 // ============================================================================
-// SECTION 8: KIT B SWR BRIDGE, SPECTRUM SAMPLING & FRONT-PANEL INPUTS
+// SECTION 8: KIT B SWR BRIDGE & FRONT-PANEL CONTROLS
 // ============================================================================
 
 /**
@@ -728,27 +747,6 @@ void updateSwrTelemetry() {
   } else {
     radio.swr = 1.0f;
   }
-}
-
-/**
- * @brief   Samples LM358AP I/Q baseband audio for the S-meter & spectrum scope.
- * @return  void
- */
-void sampleBasebandSpectrum() {
-  if (radio.isTransmitting) {
-    return;
-  }
-
-  uint32_t energySum = 0;
-  for (uint16_t i = 0; i < SPECTRUM_BINS; ++i) {
-    int32_t iVal = analogRead(PIN_ADC_I) - 2048;
-    int32_t qVal = analogRead(PIN_ADC_Q) - 2048;
-    uint32_t mag = static_cast<uint32_t>(sqrtf(static_cast<float>(iVal * iVal + qVal * qVal)));
-    uint8_t  bar = static_cast<uint8_t>(constrain(mag / 26U, 2U, 62U));
-    spectrumBins[i] = static_cast<uint8_t>((spectrumBins[i] * 3U + bar) / 4U);
-    energySum += mag;
-  }
-  radio.sMeterLevel = static_cast<uint8_t>(constrain((energySum / SPECTRUM_BINS) / 140U, 0U, 12U));
 }
 
 /**
@@ -819,7 +817,7 @@ void handleFrontButtons() {
 }
 
 // ============================================================================
-// SECTION 9: 4.0" ST7796S (480x320) DISPLAY & TOP 500 Hz CW STRIP RENDERER
+// SECTION 9: 4.0" ST7796S (480x320) DISPLAY & TOP 500 Hz CW STRIP (Y=26..54)
 // ============================================================================
 
 /**
@@ -850,37 +848,41 @@ uint16_t amplitudeToWaterfallColor(uint8_t amp) {
 
 /**
  * @brief   Renders the dedicated Top-of-Screen 500 Hz CW Decoder Strip
- *          at Y = 26 .. 52 across the full 480 px width of the 4.0" LCD.
+ *          at Y = 26 to Y = 54 (28 px tall, full 480 px wide).
  * @return  void
  */
 void drawTopCwDecoderStrip() {
-  // Full-width green/dark decoder banner: Y = 26 to Y = 52 (height = 26 px)
-  uint16_t bgCol = tft.color565(5, 46, 22);
-  tft.fillRect(0, 26, 480, 26, bgCol);
-  tft.drawFastHLine(0, 26, 480, TFT_GREEN);
-  tft.drawFastHLine(0, 51, 480, TFT_GREEN);
+  char lineCopy[CW_BANNER_MAX_COLS + 1];
+  bool lockedCopy = false;
 
-  // Left pitch badge + live Goertzel 500 Hz tone-lock indicator LED
-  tft.fillRect(2, 28, 72, 22, tft.color565(20, 83, 45));
+  portENTER_CRITICAL(&dspMux);
+  memcpy(lineCopy, cwDec.scrollLine, sizeof(lineCopy));
+  lockedCopy = cwDec.toneLocked;
+  radio.cwBannerDirty = false;
+  portEXIT_CRITICAL(&dspMux);
+
+  uint16_t bgCol = tft.color565(5, 46, 22);
+  tft.fillRect(0, 26, 480, 28, bgCol);
+  tft.drawFastHLine(0, 26, 480, TFT_GREEN);
+  tft.drawFastHLine(0, 53, 480, TFT_GREEN);
+
+  tft.fillRect(2, 28, 72, 24, tft.color565(20, 83, 45));
   tft.setTextFont(2);
   tft.setTextColor(TFT_GREEN, tft.color565(20, 83, 45));
-  tft.setCursor(6, 31);
+  tft.setCursor(6, 32);
   tft.print("CW 500Hz");
 
-  tft.fillCircle(84, 39, 5, cwDec.toneLocked ? TFT_GREEN : tft.color565(30, 41, 59));
+  tft.fillCircle(84, 40, 5, lockedCopy ? TFT_GREEN : tft.color565(30, 41, 59));
 
-  // Scrolling decoded Morse text (right-to-left)
   tft.setTextFont(2);
   tft.setTextColor(TFT_WHITE, bgCol);
-  tft.setCursor(96, 31);
-  tft.print(cwDec.scrollLine);
-
-  radio.cwBannerDirty = false;
+  tft.setCursor(96, 32);
+  tft.print(lineCopy);
 }
 
 /**
- * @brief   Renders the top status bar (Y = 0..25), VFO dial (Y = 53..127),
- *          and S-Meter / SWR bar (Y = 128..156).
+ * @brief   Renders the top status bar (Y = 0..25), VFO dial (Y = 55..129),
+ *          and S-Meter / SWR bar (Y = 130..158).
  * @return  void
  */
 void drawHeaderAndDial() {
@@ -890,23 +892,23 @@ void drawHeaderAndDial() {
   tft.setTextFont(2);
   tft.setTextColor(TFT_WHITE, hdrBg);
   tft.setCursor(8, 5);
-  tft.print("NOVIS HEXA-SDR v2.1 | KD8UFZ");
+  tft.print("HEXA-SDR v0.2.1-alpha | KD8UFZ");
 
-  // Live [CAT: AEGIS-HF] status badge when USB CAT or EXT-DATA is active
+  // Live [CAT: AEGIS-HF] status badge whenever CAT or RTS/DTR is active
   if (radio.catActive || radio.extDataMode) {
     uint16_t badgeBg = tft.color565(131, 24, 67);
-    tft.fillRoundRect(244, 3, 124, 20, 4, badgeBg);
+    tft.fillRoundRect(250, 3, 122, 20, 4, badgeBg);
     tft.setTextColor(TFT_WHITE, badgeBg);
-    tft.setCursor(250, 5);
+    tft.setCursor(255, 5);
     tft.print("[CAT: AEGIS-HF]");
   }
 
   tft.setTextColor(TFT_CYAN, hdrBg);
-  tft.setCursor(378, 5);
+  tft.setCursor(382, 5);
   tft.printf("KEY:%s %uW", (radio.keyerType == KEYER_STRAIGHT) ? "STR" : "IAM", radio.cwWpm);
 
-  // 2. Main VFO Dial & Right Badges (Y = 53..127)
-  tft.fillRect(0, 53, 480, 75, TFT_BLACK);
+  // 2. Main VFO Dial & Badges (Y = 55..129)
+  tft.fillRect(0, 55, 480, 75, TFT_BLACK);
   uint32_t mhz = radio.freqHz / 1000000UL;
   uint32_t khz = (radio.freqHz % 1000000UL) / 1000UL;
   uint32_t hz  = (radio.freqHz % 1000UL) / 10UL;
@@ -915,35 +917,34 @@ void drawHeaderAndDial() {
   snprintf(freqBuf, sizeof(freqBuf), "%02lu.%03lu.%02lu", mhz, khz, hz);
   tft.setTextColor(radio.isTransmitting ? TFT_ORANGE : TFT_CYAN, TFT_BLACK);
   tft.setTextFont(7);
-  tft.setCursor(10, 65);
+  tft.setCursor(10, 67);
   tft.print(freqBuf);
 
-  // Badges: Band/Mode, Power, Step, EXT-DATA
   tft.setTextFont(2);
-  tft.fillRoundRect(304, 58, 82, 28, 4, tft.color565(30, 58, 138));
+  tft.fillRoundRect(304, 60, 82, 28, 4, tft.color565(30, 58, 138));
   tft.setTextColor(TFT_WHITE);
-  tft.setCursor(312, 64);
+  tft.setCursor(312, 66);
   tft.printf("%s %s", BANDS[radio.bandIndex].name, modeToString(radio.mode));
 
-  tft.fillRoundRect(392, 58, 82, 28, 4, tft.color565(20, 83, 45));
-  tft.setCursor(400, 64);
+  tft.fillRoundRect(392, 60, 82, 28, 4, tft.color565(20, 83, 45));
+  tft.setCursor(400, 66);
   tft.printf("%.1fW", POWER_TABLE[radio.powerIndex]);
 
-  tft.fillRoundRect(304, 92, 82, 28, 4, tft.color565(30, 41, 59));
+  tft.fillRoundRect(304, 94, 82, 28, 4, tft.color565(30, 41, 59));
   tft.setTextColor(TFT_LIGHTGREY);
-  tft.setCursor(310, 98);
+  tft.setCursor(310, 100);
   tft.printf("%luHz", STEP_TABLE[radio.stepIndex]);
 
   uint16_t dataBg = radio.extDataMode ? tft.color565(76, 29, 149) : tft.color565(30, 41, 59);
-  tft.fillRoundRect(392, 92, 82, 28, 4, dataBg);
+  tft.fillRoundRect(392, 94, 82, 28, 4, dataBg);
   tft.setTextColor(radio.extDataMode ? TFT_WHITE : TFT_DARKGREY);
-  tft.setCursor(398, 98);
+  tft.setCursor(398, 100);
   tft.print(radio.extDataMode ? "EXT-DATA" : "VOICE/CW");
 
-  // 3. S-Meter / TX Power & SWR Bar (Y = 128..156)
-  tft.fillRect(0, 128, 480, 29, tft.color565(15, 23, 42));
+  // 3. S-Meter / TX Power & SWR Bar (Y = 130..158)
+  tft.fillRect(0, 130, 480, 29, tft.color565(15, 23, 42));
   tft.setTextFont(2);
-  tft.setCursor(8, 134);
+  tft.setCursor(8, 136);
   if (radio.isTransmitting) {
     tft.setTextColor(radio.swrFoldback ? TFT_RED : TFT_YELLOW);
     tft.printf("TX: %.1fW  REF: %.1fW  SWR: %.1f:1 %s",
@@ -952,11 +953,12 @@ void drawHeaderAndDial() {
   } else {
     tft.setTextColor(TFT_GREEN);
     tft.print("S-METER:");
+    uint8_t sLevel = radio.sMeterLevel;
     for (uint8_t s = 0; s < 12; ++s) {
-      uint16_t col = (s < radio.sMeterLevel)
+      uint16_t col = (s < sLevel)
                          ? ((s < 9) ? TFT_GREEN : TFT_RED)
                          : tft.color565(51, 65, 85);
-      tft.fillRect(86 + s * 22, 135, 18, 14, col);
+      tft.fillRect(86 + s * 22, 137, 18, 14, col);
     }
   }
 
@@ -964,37 +966,41 @@ void drawHeaderAndDial() {
 }
 
 /**
- * @brief   Draws the live RF spectrum scope (Y = 158..224) and waterfall
- *          (Y = 226..320).
+ * @brief   Draws the live RF spectrum scope (Y = 160..226) and waterfall
+ *          (Y = 228..320) from Core 0's shared spectrum buffer.
  * @return  void
  */
 void drawSpectrumAndWaterfall() {
-  tft.fillRect(0, 158, 480, 67, TFT_BLACK);
+  uint8_t binsCopy[SPECTRUM_BINS];
+  portENTER_CRITICAL(&dspMux);
+  memcpy(binsCopy, spectrumBins, SPECTRUM_BINS);
+  portEXIT_CRITICAL(&dspMux);
+
+  tft.fillRect(0, 160, 480, 67, TFT_BLACK);
   for (uint16_t i = 0; i < SPECTRUM_BINS; ++i) {
-    uint8_t h = spectrumBins[i];
-    tft.fillRect(i * 4, 224 - h, 3, h, TFT_CYAN);
+    uint8_t h = binsCopy[i];
+    tft.fillRect(i * 4, 226 - h, 3, h, TFT_CYAN);
   }
-  tft.drawFastVLine(240, 158, 67, TFT_RED);
+  tft.drawFastVLine(240, 160, 67, TFT_RED);
 
   for (uint16_t i = 0; i < SPECTRUM_BINS; ++i) {
-    tft.fillRect(i * 4, waterfallRowY, 4, 2, amplitudeToWaterfallColor(spectrumBins[i]));
+    tft.fillRect(i * 4, waterfallRowY, 4, 2, amplitudeToWaterfallColor(binsCopy[i]));
   }
   waterfallRowY += 2;
   if (waterfallRowY >= 320) {
-    waterfallRowY = 226;
+    waterfallRowY = 228;
   }
 }
 
 // ============================================================================
-// SECTION 10: ARDUINO SETUP & MAIN LOOP
+// SECTION 10: ARDUINO SETUP & CORE 1 MAIN LOOP
 // ============================================================================
 
 /**
- * @brief   One-time hardware initialization at power-on.
+ * @brief   One-time hardware initialization and Core 0 DSP task launch.
  * @return  void
  */
 void setup() {
-  // Native ESP32-S3 USB-CDC Serial for zero-cost CAT & hardware RTS/DTR
   Serial.begin(115200);
 
   // Safe initial TX & 6-band relay states
@@ -1039,14 +1045,14 @@ void setup() {
   // Startup splash screen
   tft.setTextColor(TFT_CYAN, TFT_BLACK);
   tft.setTextFont(4);
-  tft.setCursor(78, 102);
-  tft.println("NOVIS HEXA-SDR v2.1");
+  tft.setCursor(44, 102);
+  tft.println("NOVIS HEXA-SDR v0.2.1-alpha");
   tft.setTextColor(TFT_WHITE, TFT_BLACK);
   tft.setTextFont(2);
   tft.setCursor(124, 144);
   tft.println("Designed by John Durham (KD8UFZ)");
-  tft.setCursor(102, 172);
-  tft.println("500 Hz CW Decoder  |  USB-C CAT (aegis-hf)");
+  tft.setCursor(92, 172);
+  tft.println("Dual-Core 500 Hz CW  |  USB-C CAT (ID020)");
   tft.setCursor(132, 200);
   tft.printf("Keyer: %s",
              (radio.keyerType == KEYER_STRAIGHT) ? "STRAIGHT KEY (TS)" : "IAMBIC PADDLES (TRS)");
@@ -1062,12 +1068,21 @@ void setup() {
   // Startup on 40m (7.074 MHz LSB)
   switchBand(1);
   drawTopCwDecoderStrip();
+
+  // Launch dedicated Core 0 Goertzel 500 Hz CW & Spectrum DSP task
+  xTaskCreatePinnedToCore(
+    dspCore0Task,
+    "HexaSDR_DSP_Core0",
+    4096,
+    nullptr,
+    1,
+    &dspTaskHandle,
+    0
+  );
 }
 
 /**
- * @brief   Continuous transceiver main loop.
- * @details Services USB-C CAT & RTS/DTR lines, CW/PTT keying, rotary encoder,
- *          front buttons, 500 Hz Goertzel CW decoding, and 20 Hz UI updates.
+ * @brief   Core 1 transceiver control, USB-C CAT, keying, and 20 Hz UI loop.
  * @return  void
  */
 void loop() {
@@ -1075,11 +1090,6 @@ void loop() {
   handleKeyingAndPtt();
   handleRotaryEncoder();
   handleFrontButtons();
-
-  // Run one 10 ms Goertzel 500 Hz CW block on receive
-  if (!radio.isTransmitting) {
-    runGoertzelCwBlock();
-  }
 
   if (radio.cwBannerDirty) {
     drawTopCwDecoderStrip();
@@ -1092,7 +1102,6 @@ void loop() {
       updateSwrTelemetry();
       radio.uiDirty = true;
     } else {
-      sampleBasebandSpectrum();
       drawSpectrumAndWaterfall();
     }
     if (radio.uiDirty || !radio.isTransmitting) {
