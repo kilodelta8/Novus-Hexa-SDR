@@ -1,115 +1,94 @@
-# Novis Hexa-SDR (v2.0)
+# Novis Hexa-SDR (v2.1)
 
-> **A Kid-Friendly, 6-Band, 10-Watt HF Software-Defined Radio Transceiver**  
+> **A Kid-Friendly, 6-Band, 10-Watt HF Software-Defined Radio Transceiver with Built-In 500 Hz CW Decoder & Zero-Cost USB-C CAT (`aegis-hf` Ready)**  
 > **Designed by:** John Durham (**KD8UFZ**)  
-> **Bands:** 80m · 40m · 20m · 17m · 15m · 12m | **Modes:** CW & SSB (LSB / USB) | **Power:** 0.1 W – 10 W Adjustable
+> **Bands:** 80m · 40m · 20m · 17m · 15m · 12m | **Modes:** CW, SSB (LSB / USB), & `EXT-DATA` | **Power:** 0.1 W – 10 W Adjustable
 
-![Novis Hexa-SDR System Architecture](docs/assets/architecture.svg)
-
----
-
-## What Is the Novis Hexa-SDR?
-
-Imagine being able to talk to amateur radio operators across the country—or all the way across the ocean—using a compact metal box you built and programmed yourself, powered by a rechargeable battery pack!
-
-The **Novis Hexa-SDR (v2.0)** is an open-source, 6-band High Frequency (HF) **Software-Defined Radio (SDR)** transceiver. Unlike old-school radios that require dozens of fragile, hard-to-tune analog filter stages, an SDR turns radio waves into numbers as early as possible and lets a tiny, fast computer—the **ESP32-S3**—do the heavy lifting of tuning, decoding, waterfall display, and Morse code keying.
-
-We designed v2.0 from the ground up so that **middle-school students, STEM clubs, and first-time homebrewers** can understand *every single circuit block* and build it safely in five bite-sized kits (**Kit A through Kit E**) on a single unified motherboard.
+![Novis Hexa-SDR v2.1 System Architecture](./assets/architecture.svg)
 
 ---
 
-## Why 6 Bands (80m to 12m)?
+## What Is the Novis Hexa-SDR (v2.1)?
 
-In version 2.0, we swapped out the 10-meter band so we could include the famous **80-meter band (3.5 MHz)** without needing extra relays or a bigger box. That gives you round-the-clock radio coverage:
+Imagine building a pocket-sized metal radio that lets you talk to amateur radio operators across the country—or all the way across the ocean—using **voice (SSB)**, **Morse code (CW)**, or modern **computer digital modes like `aegis-hf`, WSJT-X, and JS8Call** over a single USB-C cable!
 
-| Band | Frequency | Default Sideband | What It's Great For |
+The **Novis Hexa-SDR (v2.1)** is an open-source, 6-band High Frequency (HF) **Software-Defined Radio (SDR)** transceiver designed by **John Durham (KD8UFZ)** so that **middle-school students, STEM clubs, and beginner ham operators** can understand *every single circuit block* and build it safely in five modular kits (**Kit A through Kit E**) on one unified KiCad motherboard.
+
+### What's New in Version 2.1?
+1. **Top-of-Screen 500 Hz Live CW Decoder Strip:** A real-time **Goertzel DSP tone detector** locked to `500.0 Hz` (`10 kHz` sample rate, `N = 100`) decodes incoming Morse code automatically and scrolls the text right-to-left across the top banner (`Y = 26..52`) of the 4.0" screen!
+2. **Zero-Cost USB-C CAT, PTT & `aegis-hf` Support (\$0.00 Added Hardware):** Plug a standard USB-C cable into the ESP32-S3 and get instant `115200 baud` Kenwood/Elecraft-compatible ASCII CAT control (`FA`, `MD`, `TX`, `RX`, `IF`, `ID`), hardware `RTS`/`DTR` PTT & CW keying, and a dedicated **`EXT-DATA` (`[CAT: AEGIS-HF]`)** mode for `aegis-hf`, KiloCW, WSJT-X, JS8Call, and FLRIG—with **zero extra chips or jacks**!
+3. **Visual Beginner Guides:** Five crisp SVG engineering diagrams in [`./assets/`](./assets/) covering architecture, enclosure stacking, the 4.0" screen map, toroid turn-counting, and single-cable USB-C digital wiring.
+
+---
+
+## 6-Band HF Coverage (80m to 12m)
+
+We replaced 10m with the classic **80-meter band (3.5 MHz)** while keeping our clean 6-relay filter matrix—giving you reliable day-and-night worldwide radio coverage:
+
+| Band | Frequency Range | Default Sideband | What It's Great For |
 | :--- | :---: | :---: | :--- |
-| **80m** | 3.5 – 4.0 MHz | **LSB** | Nighttime regional chats and local emergency nets |
-| **40m** | 7.0 – 7.3 MHz | **LSB** | The "workhorse" band — reliable day and night! |
-| **20m** | 14.0 – 14.35 MHz | **USB** | Worldwide DX (long-distance) contacts during the day |
-| **17m** | 18.068 – 18.168 MHz | **USB** | Quiet, relaxed worldwide contacts (no contests!) |
-| **15m** | 21.0 – 21.45 MHz | **USB** | Exciting daytime DX when the Sun is active |
-| **12m** | 24.89 – 24.99 MHz | **USB** | High-band daytime surprises and long-range propagation |
+| **80m** | 3.500 – 4.000 MHz | **LSB** | Nighttime regional chats & local nets |
+| **40m** | 7.000 – 7.300 MHz | **LSB** | The 24/7 workhorse band—great day and night |
+| **20m** | 14.000 – 14.350 MHz | **USB** | Worldwide daytime DX & digital modes (`aegis-hf`, FT8) |
+| **17m** | 18.068 – 18.168 MHz | **USB** | Quiet, contest-free international contacts |
+| **15m** | 21.000 – 21.450 MHz | **USB** | Fast daytime DX when solar activity is up |
+| **12m** | 24.890 – 24.990 MHz | **USB** | High-band daytime surprises & long-haul hops |
 
 ---
 
-## How Does It Work? (The 5 Modular Kits)
+## How the Radio Works: Five Modular Kits (A–E)
 
-Everything sits on a **single unified KiCad motherboard** mounted on 10 mm standoffs inside a rugged `6.0" × 4.0" × 2.5"` (`150 × 100 × 65 mm`) extruded aluminum enclosure. Commercial breakout boards (`ESP32-S3-DevKitC-1-N8R2` and `Si5351A`) plug cleanly into soldered female socket headers—**zero loose Dupont jumper wires** to rattle loose in your backpack!
+Everything mounts on a **single unified KiCad motherboard** perched on 10 mm standoffs inside a `6.0" × 4.0" × 2.5"` (`150 × 100 × 65 mm`) extruded aluminum enclosure. Commercial breakout modules (`ESP32-S3-DevKitC-1-N8R2` and `Si5351A`) plug cleanly into soldered female socket headers—**no loose Dupont jumper wires**!
 
-1. **Kit A — The Brain, Screen & Voice (Control & Audio)**
-   - **ESP32-S3-DevKitC-1-N8R2** dual-core microcontroller runs the live spectrum/waterfall display, tuning math, and CW keyer.
-   - **Hoysond 4.0" `320×480` ST7796S SPI LCD** running at 40 MHz SPI (`TFT_MISO = -1`) for buttery-smooth graphics.
-   - **Si5351A** programmable clock chip generates ultra-accurate local oscillator frequencies.
-   - **Bourns Rotary Encoder**, **6 tactile pushbuttons**, **A10K audio-taper volume knob**, **LM386N-1** audio amplifier, **built-in 50 mm 8 Ω 1 W speaker**, and a rugged **GX16-4** aviation jack for the 4-pin hand microphone.
-2. **Kit B — The Safety Gauge (SWR & Power Bridge)**
-   - A tiny **FT37-43** ferrite binocular/toroid directional coupler (`623-5943000211`) with `1N4148` detector diodes, `51 Ω` 1 W load resistors, `10 nF` filter caps, and `10 kΩ` calibration trimpots feeding **GPIO 34 (Forward)** and **GPIO 35 (Reflected)**.
-   - Tells you immediately if your antenna is tuned properly so you never overheat the transmitter!
-3. **Kit C — The Traffic Cop (6-Band Filter Bank)**
-   - Six **Omron G5V-2-DC5** relays driven by **PN2222A** transistors switch between six custom-wound **Chebyshev Low-Pass Filters (LPF)** and **2-pole Band-Pass Filters (BPF)**.
-   - Hand-wound on color-coded powdered-iron toroids from Kits and Parts (`3× T50-2`, `7× T37-2`, `20× T37-6`) with 26 AWG enameled magnet wire and 100 V C0G/NP0 capacitors.
-4. **Kit D — The Magic Ears & Muscle (Tayloe SDR + 10 W Class-E PA)**
-   - **Receive:** A **CD74AC74E** flip-flop divides the 4× clock by 4 into four 90°-shifted phases, driving an **FST3253** Tayloe quadrature sampling mixer with `10 nF` polypropylene caps and an **LM358AP** 40 dB pre-amp biased at a 1.65 V virtual ground.
-   - **Transmit:** A high-efficiency **0.1 W – 10 W Class-E Power Amplifier** built around a **CD74ACT08E** gate driver, an **IRF510** MOSFET, a `330 pF` 100 V C0G shunt capacitor, and an **FT37-43** 1:4 bifilar drain transformer.
-5. **Kit E — The Armored Box & Smart Wiring (Left/Right Wall Isolation)**
-   - **Left Wall (Power Only):** `12V Operate` barrel jack, `12.6V Charge Only` barrel jack wired directly to an internal **3S 11.1 V 3200 mAh Li-ion flat pack with built-in BMS**, and a front-left **DPDT Center-Off** power source switch (`BATT / OFF / EXT 12V`).
-   - **Right Wall (RF & Audio Only):** `BNC` antenna connector, `3.5 mm TRS Keyer` jack (`Tip = GPIO 8`, `Ring = GPIO 9`) that **automatically detects a mono TS Straight Key vs. stereo TRS Iambic Paddles at boot**, and a `3.5 mm TRS Switched Headphone` jack that automatically mutes the internal 8 Ω speaker when headphones are plugged in.
+- **Kit A — The Brain, Screen & Voice:** `ESP32-S3-DevKitC-1-N8R2`, Hoysond 4.0" `320×480` `ST7796S` SPI LCD (`40 MHz` SPI, `TFT_MISO -1`), `Si5351A` clock synth, Bourns rotary encoder, 6 tactile buttons, `A10K` audio-taper volume pot, `LM386N-1` audio amp, **built-in 50 mm 8 Ω 1 W speaker**, `GX16-4` mic jack, and 4-pin hand mic.
+- **Kit B — The Safety Gauge (SWR & Power Bridge):** `FT37-43` (`623-5943000211`) directional coupler with `1N4148` diodes, `51 Ω` 1 W resistors, `10 nF` bypass caps, and `10 kΩ` calibration trimpots wired to `GPIO 34` (Forward) and `GPIO 35` (Reflected).
+- **Kit C — The Traffic Cop (6-Band Filter Bank):** 6-band Chebyshev LPF + 2-pole BPF switched by 6 `Omron G5V-2-DC5` relays + `PN2222A` drivers. Hand-wound with 26 AWG enameled wire and 100 V C0G/NP0 caps on Kits-and-Parts toroids (`3× T50-2`, `7× T37-2`, `20× T37-6`).
+- **Kit D — Magic Ears & 10 W Muscle:** `CD74AC74E` quadrature splitter (4× LO ÷ 4), `FST3253` Tayloe mixer, `10 nF` polypropylene sampling caps, `LM358AP` 40 dB pre-amp (1.65 V virtual ground), and **0.1 W – 10 W Class-E PA** (`CD74ACT08E` gate driver, `IRF510` MOSFET + mica insulator + heatsink, `330 pF` 100 V C0G shunt cap, `FT37-43` 1:4 bifilar drain transformer).
+- **Kit E — Armored Box & Left/Right Wall Isolation:**
+  - **Left Wall (Power Only):** `12V Operate` barrel jack, `12.6V Charge Only` barrel jack wired directly to an internal **3S 11.1 V 3200 mAh Li-ion flat pack with built-in BMS**, and front-left **DPDT Center-Off toggle switch** (`BATT / OFF / EXT`).
+  - **Right Wall (RF & Audio Only):** `BNC` antenna jack, `3.5 mm TRS Keyer` jack (`Tip = GPIO 8`, `Ring = GPIO 9`, auto-detects mono TS Straight Key vs. stereo TRS Iambic Paddles at boot), and `3.5 mm TRS Switched Headphone` jack (cuts internal 8 Ω speaker when headphones are plugged in).
 
-![Novis Hexa-SDR Chassis Layout](docs/assets/chassis_layout.svg)
+![4.0 inch ST7796S Display UI Layout](./assets/display_ui_layout.svg)
 
 ---
 
 ## Repository Map
 
-| File / Folder | Purpose |
+| File | Description |
 | :--- | :--- |
-| [docs/index.html](docs/index.html) | Interactive GitHub Pages showcase & visual project portal |
-| [docs/BUILD_MANUAL.md](docs/BUILD_MANUAL.md) | Step-by-step kid-friendly assembly, toroid winding, and bring-up manual |
-| [docs/BOM.md](docs/BOM.md) | Complete sourced Bill of Materials with exact Mouser & Kits-and-Parts links |
-| [docs/assets/architecture.svg](docs/assets/architecture.svg) | Color-coded block diagram of Kits A–E and signal/power flow |
-| [docs/assets/chassis_layout.svg](docs/assets/chassis_layout.svg) | Mechanical layout of the `150×100×65 mm` enclosure (Front, Left, Right, Internal) |
-| [firmware/novis_hexa_sdr.ino](firmware/novis_hexa_sdr.ino) | Complete ESP32-S3 transceiver firmware with Doxygen comments |
-| [firmware/User_Setup.h](firmware/User_Setup.h) | Pre-configured `TFT_eSPI` driver setup for the 4.0" ST7796S SPI display |
-| [scripts/setup_env.sh](scripts/setup_env.sh) | One-command environment setup for Arduino CLI, ESP32-S3 core, and Doxygen |
-| [Doxyfile](Doxyfile) | Doxygen documentation generator config (includes `.ino` and `.sh` parsing) |
-| [MASTER_PROMPT.md](MASTER_PROMPT.md) | Locked v2.0 architecture specification and engineering baseline |
+| [index.html](./index.html) | GitHub Pages root landing page embedding all 5 SVG diagrams |
+| [assets/BUILD_MANUAL.md](./assets/BUILD_MANUAL.md) | Kid-friendly step-by-step build, toroid winding, USB-CAT & bring-up guide |
+| [assets/BOM.md](./assets/BOM.md) | Complete sourced Bill of Materials with exact Mouser & Kits-and-Parts links |
+| [assets/architecture.svg](./assets/architecture.svg) | System RX / TX / DSP / USB-CAT signal-flow diagram |
+| [assets/chassis_layout.svg](./assets/chassis_layout.svg) | Front panel, Left Power Wall, Right RF/Audio Wall & 3D stacking guide |
+| [assets/display_ui_layout.svg](./assets/display_ui_layout.svg) | 4.0" ST7796S screen map (500 Hz CW decoder strip, VFO, S/SWR meter, badges) |
+| [assets/filter_winding_guide.svg](./assets/filter_winding_guide.svg) | Visual beginner guide for counting turns, 270° wire spacing & enamel stripping |
+| [assets/usb_cat_aegis_wiring.svg](./assets/usb_cat_aegis_wiring.svg) | Zero-cost single-cable USB-C CAT/PTT/audio hookup for `aegis-hf` & digital modes |
+| [firmware/novis_hexa_sdr.ino](./firmware/novis_hexa_sdr.ino) | Complete ESP32-S3 v2.1 firmware (500 Hz Goertzel CW + USB-C CAT + 6-band SDR) |
+| [firmware/User_Setup.h](./firmware/User_Setup.h) | Pre-configured `TFT_eSPI` header for the 4.0" ST7796S SPI LCD (40 MHz, `TFT_MISO -1`) |
+| [scripts/setup_env.sh](./scripts/setup_env.sh) | One-command setup for `arduino-cli`, ESP32-S3 core, libraries, and `doxygen` |
+| [Doxyfile](./Doxyfile) | Doxygen config (`EXTENSION_MAPPING = ino=C++ sh=Python`) |
+| [MASTER_PROMPT.md](./MASTER_PROMPT.md) | Locked v2.1 engineering specification and repository baseline |
 
 ---
 
-## Quick Start (Build & Flash the Firmware)
-
-### 1. Set Up Your Computer
-Run our automated setup script (macOS / Linux) to install `arduino-cli`, the Espressif ESP32-S3 board core, required Arduino libraries (`TFT_eSPI`, `Etherkit Si5351`, `ESP32Encoder`), and `doxygen`:
+## Quick Start (Install, Compile & Flash)
 
 ```bash
+# 1. Set up Arduino CLI, ESP32-S3 core, libraries, TFT User_Setup.h, and Doxygen
 chmod +x scripts/setup_env.sh
 ./scripts/setup_env.sh
-```
 
-### 2. Copy the Display Configuration
-`scripts/setup_env.sh` automatically copies `firmware/User_Setup.h` into your `TFT_eSPI` library folder so the 4.0" `320×480` ST7796S display works at 40 MHz SPI right out of the box.
+# 2. Compile and upload to your ESP32-S3-DevKitC-1-N8R2
+arduino-cli compile --fqbn esp32:esp32:esp32s3:FlashSize=8M,PSRAM=qspi,CDCOnBoot=cdc firmware/novis_hexa_sdr.ino
+arduino-cli upload  --fqbn esp32:esp32:esp32s3:FlashSize=8M,PSRAM=qspi,CDCOnBoot=cdc -p /dev/cu.usbmodem* firmware/novis_hexa_sdr.ino
 
-### 3. Compile & Upload to the ESP32-S3
-Plug your **ESP32-S3-DevKitC-1-N8R2** into USB and run:
-
-```bash
-arduino-cli compile --fqbn esp32:esp32:esp32s3:FlashSize=8M,PSRAM=qspi firmware/novis_hexa_sdr.ino
-arduino-cli upload  --fqbn esp32:esp32:esp32s3:FlashSize=8M,PSRAM=qspi -p /dev/cu.usbmodem* firmware/novis_hexa_sdr.ino
-```
-
-### 4. Generate API Documentation (Optional)
-```bash
+# 3. Generate searchable HTML API documentation (optional)
 doxygen Doxyfile
 ```
-Open `docs/api/html/index.html` in your browser to explore the complete auto-generated firmware and script documentation.
+
+> **Note on `CDCOnBoot=cdc`:** Enabling USB-CDC on boot turns the ESP32-S3's native USB-C port into a zero-cost `115200 baud` CAT + hardware `RTS`/`DTR` PTT/Keyer interface for `aegis-hf`, WSJT-X, JS8Call, KiloCW, and FLRIG!
 
 ---
 
-## Safety First!
-- **Never transmit without an antenna or a 50 Ω dummy load** connected to the BNC jack—10 watts of RF energy with nowhere to go can damage the `IRF510` MOSFET!
-- **Respect the Li-ion battery:** Only plug a proper **12.6 V 3S Li-ion charger** into the `12.6V Charge Only` jack. Never short-circuit the battery leads.
-- **License required to transmit:** Anyone in the world can build and *listen* on the Novis Hexa-SDR without a license! To press the PTT or Morse key and transmit on the air, you need an Amateur Radio license (such as a US Technician/General/Extra class license).
-
----
-
-*73 de John Steven Durham, KD8UFZ*
+*73 de John Durham, KD8UFZ*

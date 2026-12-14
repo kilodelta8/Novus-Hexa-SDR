@@ -1,0 +1,207 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 820" width="1200" height="820" role="img" aria-label="Novis Hexa-SDR v2.1 Mechanical Chassis and 3D Stacking Guide">
+  <defs>
+    <style>
+      .bg { fill: #0f172a; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 23px; font-weight: 800; fill: #f8fafc; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; fill: #94a3b8; }
+      .sec-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13.5px; font-weight: 800; fill: #e2e8f0; letter-spacing: 0.4px; }
+      .panel { fill: #1e293b; stroke: #64748b; stroke-width: 3; rx: 8; }
+      .pcb { fill: #064e3b; stroke: #10b981; stroke-width: 2; rx: 6; }
+      .lbl { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; font-weight: 700; fill: #f8fafc; }
+      .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 10px; fill: #cbd5e1; }
+      .dim { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; fill: #38bdf8; }
+      .btn { fill: #334155; stroke: #94a3b8; stroke-width: 1.5; rx: 4; }
+      .jack-pwr { fill: #7f1d1d; stroke: #ef4444; stroke-width: 2; }
+      .jack-rf { fill: #7c2d12; stroke: #f97316; stroke-width: 2; }
+      .jack-aud { fill: #14532d; stroke: #22c55e; stroke-width: 2; }
+      .jack-key { fill: #0c4a6e; stroke: #38bdf8; stroke-width: 2; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1200" height="820" rx="14"/>
+
+  <!-- Header -->
+  <text x="30" y="38" class="title">NOVIS HEXA-SDR (v2.1) — CHASSIS, WALL ISOLATION &amp; 3D STACKING GUIDE</text>
+  <text x="30" y="58" class="subtitle">Extruded Aluminum Box: 6.0" × 4.0" × 2.5" (150 × 100 × 65 mm) | Unified PCB on 10mm Standoffs | Designed by John Durham (KD8UFZ)</text>
+
+  <!-- 1. FRONT PANEL -->
+  <text x="36" y="94" class="sec-title">1. FRONT PANEL (150 mm × 65 mm)</text>
+  <rect x="36" y="108" width="600" height="254" class="panel"/>
+  <text x="285" y="382" class="dim">← 150 mm (6.0") →</text>
+  <text x="646" y="240" class="dim" transform="rotate(90 646 240)">65 mm (2.5")</text>
+
+  <!-- Front-Left DPDT Center-Off Switch -->
+  <circle cx="80" cy="158" r="18" class="jack-pwr"/>
+  <circle cx="80" cy="158" r="7" fill="#f8fafc"/>
+  <text x="80" y="190" text-anchor="middle" class="lbl" fill="#fca5a5">DPDT PWR</text>
+  <text x="80" y="203" text-anchor="middle" class="sub">BATT / OFF / EXT</text>
+
+  <!-- GX16-4 Hand Mic Jack -->
+  <circle cx="80" cy="280" r="24" fill="#334155" stroke="#cbd5e1" stroke-width="2.5"/>
+  <circle cx="73" cy="274" r="3" fill="#94a3b8"/>
+  <circle cx="87" cy="274" r="3" fill="#94a3b8"/>
+  <circle cx="73" cy="286" r="3" fill="#94a3b8"/>
+  <circle cx="87" cy="286" r="3" fill="#94a3b8"/>
+  <text x="80" y="320" text-anchor="middle" class="lbl">GX16-4 MIC</text>
+  <text x="80" y="333" text-anchor="middle" class="sub">4-Pin Hand Mic</text>
+
+  <!-- Hoysond 4.0" ST7796S Display -->
+  <rect x="136" y="124" width="290" height="188" rx="6" fill="#020617" stroke="#38bdf8" stroke-width="2.5"/>
+  <rect x="140" y="128" width="282" height="16" fill="#0f172a"/>
+  <text x="146" y="140" font-family="ui-monospace, monospace" font-size="9" fill="#7dd3fc">KD8UFZ · HEXA-SDR v2.1  [CAT: AEGIS-HF]</text>
+  <rect x="140" y="146" width="282" height="18" fill="#064e3b"/>
+  <text x="146" y="158" font-family="ui-monospace, monospace" font-size="10" fill="#4ade80">500Hz CW: CQ CQ DE KD8UFZ K _</text>
+  <text x="146" y="194" font-family="ui-monospace, monospace" font-size="24" font-weight="800" fill="#f8fafc">07.074.00</text>
+  <text x="310" y="194" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#22c55e">40m LSB</text>
+  <rect x="146" y="206" width="270" height="48" rx="3" fill="#0f172a" stroke="#1e293b"/>
+  <polyline points="150,246 178,242 204,236 226,216 244,244 276,240 296,212 316,242 354,234 384,226 412,244" fill="none" stroke="#38bdf8" stroke-width="2"/>
+  <rect x="146" y="260" width="270" height="42" rx="3" fill="#172554"/>
+  <text x="281" y="285" text-anchor="middle" class="sub" fill="#93c5fd">4.0" ST7796S Live Spectrum &amp; Waterfall</text>
+
+  <!-- 6 Tactile Buttons -->
+  <rect x="140" y="322" width="42" height="24" class="btn"/><text x="161" y="338" text-anchor="middle" class="sub">BND+</text>
+  <rect x="188" y="322" width="42" height="24" class="btn"/><text x="209" y="338" text-anchor="middle" class="sub">BND-</text>
+  <rect x="236" y="322" width="42" height="24" class="btn"/><text x="257" y="338" text-anchor="middle" class="sub">MODE</text>
+  <rect x="284" y="322" width="42" height="24" class="btn"/><text x="305" y="338" text-anchor="middle" class="sub">STEP</text>
+  <rect x="332" y="322" width="42" height="24" class="btn"/><text x="353" y="338" text-anchor="middle" class="sub">PWR</text>
+  <rect x="380" y="322" width="42" height="24" class="btn"/><text x="401" y="338" text-anchor="middle" class="sub">DATA</text>
+
+  <!-- Bourns Tuning Knob & A10K Pot -->
+  <circle cx="525" cy="190" r="45" fill="#334155" stroke="#94a3b8" stroke-width="3"/>
+  <circle cx="525" cy="190" r="33" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+  <circle cx="543" cy="175" r="6" fill="#475569"/>
+  <text x="525" y="252" text-anchor="middle" class="lbl">VFO TUNING</text>
+  <text x="525" y="265" text-anchor="middle" class="sub">Bourns Encoder</text>
+
+  <circle cx="525" cy="310" r="22" fill="#334155" stroke="#22c55e" stroke-width="2"/>
+  <line x1="525" y1="310" x2="537" y2="298" stroke="#f8fafc" stroke-width="2.5"/>
+  <text x="525" y="348" text-anchor="middle" class="lbl">AF GAIN (A10K)</text>
+
+  <!-- 2. LEFT WALL (POWER ONLY) -->
+  <text x="706" y="94" class="sec-title" fill="#fca5a5">2. LEFT WALL — POWER ONLY</text>
+  <rect x="706" y="108" width="215" height="254" class="panel" stroke="#ef4444"/>
+
+  <circle cx="776" cy="186" r="21" class="jack-pwr"/><circle cx="776" cy="186" r="7" fill="#0f172a"/>
+  <text x="776" y="222" text-anchor="middle" class="lbl">12V OPERATE</text>
+  <text x="776" y="235" text-anchor="middle" class="sub">5.5×2.1mm</text>
+
+  <circle cx="856" cy="186" r="21" class="jack-pwr"/><circle cx="856" cy="186" r="7" fill="#0f172a"/>
+  <text x="856" y="222" text-anchor="middle" class="lbl">12.6V CHARGE</text>
+  <text x="856" y="235" text-anchor="middle" class="sub">Direct to BMS</text>
+
+  <rect x="752" y="264" width="124" height="30" rx="6" fill="#831843" stroke="#ec4899" stroke-width="2"/>
+  <text x="814" y="283" text-anchor="middle" class="lbl" fill="#fbcfe8">USB-C CAT PORT</text>
+  <text x="814" y="310" text-anchor="middle" class="sub">Direct ESP32-S3 Cutout</text>
+  <text x="814" y="324" text-anchor="middle" class="sub">(aegis-hf / Flash / CAT)</text>
+
+  <!-- 3. RIGHT WALL (RF & AUDIO ONLY) -->
+  <text x="954" y="94" class="sec-title" fill="#86efac">3. RIGHT WALL — RF &amp; AUDIO</text>
+  <rect x="954" y="108" width="215" height="254" class="panel" stroke="#22c55e"/>
+
+  <circle cx="1062" cy="160" r="23" class="jack-rf"/><circle cx="1062" cy="160" r="9" fill="#f8fafc"/><circle cx="1062" cy="160" r="4" fill="#f97316"/>
+  <text x="1062" y="198" text-anchor="middle" class="lbl">BNC ANTENNA (50Ω)</text>
+
+  <circle cx="1014" cy="272" r="18" class="jack-key"/><circle cx="1014" cy="272" r="7" fill="#0f172a"/>
+  <text x="1014" y="306" text-anchor="middle" class="lbl">CW KEYER</text>
+  <text x="1014" y="319" text-anchor="middle" class="sub">3.5mm TRS</text>
+  <text x="1014" y="332" text-anchor="middle" class="sub">Auto TS/TRS</text>
+
+  <circle cx="1110" cy="272" r="18" class="jack-aud"/><circle cx="1110" cy="272" r="7" fill="#0f172a"/>
+  <text x="1110" y="306" text-anchor="middle" class="lbl">PHONES</text>
+  <text x="1110" y="319" text-anchor="middle" class="sub">3.5mm TRS</text>
+  <text x="1110" y="332" text-anchor="middle" class="sub">Cuts Speaker</text>
+
+  <!-- 4. INTERNAL TOP-DOWN + 3D VERTICAL STACKING SIDE-VIEW -->
+  <text x="36" y="416" class="sec-title">4. INTERNAL MOTHERBOARD TOP-DOWN VIEW (150 × 100 mm)</text>
+  <rect x="36" y="430" width="736" height="356" class="panel"/>
+  <rect x="54" y="448" width="700" height="320" class="pcb"/>
+
+  <!-- 4 Corner Standoffs -->
+  <circle cx="72" cy="466" r="7" fill="#fbbf24" stroke="#78350f" stroke-width="2"/>
+  <circle cx="736" cy="466" r="7" fill="#fbbf24" stroke="#78350f" stroke-width="2"/>
+  <circle cx="72" cy="750" r="7" fill="#fbbf24" stroke="#78350f" stroke-width="2"/>
+  <circle cx="736" cy="750" r="7" fill="#fbbf24" stroke="#78350f" stroke-width="2"/>
+
+  <!-- Left: 3S Li-ion Bay -->
+  <rect x="76" y="486" width="160" height="244" rx="8" fill="#7f1d1d" stroke="#ef4444" stroke-width="2"/>
+  <text x="156" y="544" text-anchor="middle" class="lbl" fill="#fecaca">3S 11.1V 3200mAh</text>
+  <text x="156" y="562" text-anchor="middle" class="sub">Li-ion Flat Pack</text>
+  <text x="156" y="578" text-anchor="middle" class="sub">w/ Built-In BMS</text>
+  <text x="156" y="616" text-anchor="middle" class="sub">Velcro Strap on</text>
+  <text x="156" y="632" text-anchor="middle" class="sub">Left Power Side</text>
+  <text x="156" y="676" text-anchor="middle" class="dim" fill="#fca5a5">5V &amp; 3.3V Regs</text>
+
+  <!-- Center: Socketed ESP32-S3, Si5351A, Speaker -->
+  <rect x="252" y="486" width="218" height="114" rx="6" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2"/>
+  <text x="361" y="514" text-anchor="middle" class="lbl">ESP32-S3-DevKitC-1-N8R2</text>
+  <text x="361" y="532" text-anchor="middle" class="sub">Plugged into Female Sockets</text>
+  <text x="361" y="548" text-anchor="middle" class="sub">(Zero Loose Dupont Wires)</text>
+  <text x="361" y="574" text-anchor="middle" class="dim">USB-C Accessible on Left Wall</text>
+
+  <rect x="252" y="616" width="102" height="114" rx="6" fill="#3b0764" stroke="#a855f7" stroke-width="2"/>
+  <text x="303" y="660" text-anchor="middle" class="lbl">Si5351A</text>
+  <text x="303" y="678" text-anchor="middle" class="sub">Socketed</text>
+  <text x="303" y="694" text-anchor="middle" class="sub">Clock Synth</text>
+
+  <rect x="366" y="616" width="104" height="114" rx="6" fill="#1e1b4b" stroke="#818cf8" stroke-width="2"/>
+  <text x="418" y="652" text-anchor="middle" class="lbl">KIT D RX</text>
+  <text x="418" y="670" text-anchor="middle" class="sub">CD74AC74E</text>
+  <text x="418" y="686" text-anchor="middle" class="sub">FST3253</text>
+  <text x="418" y="702" text-anchor="middle" class="sub">LM358AP</text>
+
+  <!-- Right: Class-E PA, Kit C Filter Bank, Kit B SWR -->
+  <rect x="486" y="486" width="242" height="84" rx="6" fill="#431407" stroke="#f97316" stroke-width="2"/>
+  <text x="607" y="510" text-anchor="middle" class="lbl" fill="#fdba74">10W CLASS-E PA (IRF510)</text>
+  <text x="607" y="528" text-anchor="middle" class="sub">CD74ACT08E · 330pF C0G · FT37-43</text>
+  <text x="607" y="548" text-anchor="middle" class="sub">Bolted w/ Mica Pad to Rear Wall</text>
+
+  <rect x="486" y="582" width="242" height="86" rx="6" fill="#431407" stroke="#fb923c" stroke-width="2"/>
+  <text x="607" y="606" text-anchor="middle" class="lbl" fill="#fdba74">KIT C — 6-BAND LPF + BPF</text>
+  <text x="607" y="624" text-anchor="middle" class="sub">6× Omron G5V-2-DC5 + PN2222A</text>
+  <text x="607" y="644" text-anchor="middle" class="sub">3×T50-2 · 7×T37-2 · 20×T37-6</text>
+
+  <rect x="486" y="680" width="242" height="50" rx="6" fill="#422006" stroke="#eab308" stroke-width="2"/>
+  <text x="607" y="702" text-anchor="middle" class="lbl" fill="#fde047">KIT B — FT37-43 SWR BRIDGE</text>
+  <text x="607" y="718" text-anchor="middle" class="sub">Short 50Ω Coax → Right-Wall BNC</text>
+
+  <!-- 5. 3D VERTICAL STACKING CROSS-SECTION (65 mm HEIGHT) -->
+  <text x="794" y="416" class="sec-title">5. 3D VERTICAL STACKING (65 mm HEIGHT)</text>
+  <rect x="794" y="430" width="375" height="356" class="panel"/>
+
+  <!-- Top Lid + 50mm Speaker -->
+  <rect x="822" y="454" width="318" height="14" fill="#64748b" rx="2"/>
+  <text x="981" y="465" text-anchor="middle" class="sub" fill="#0f172a" font-weight="700">ALUMINUM TOP LID (VENTED)</text>
+  <rect x="910" y="468" width="142" height="34" rx="4" fill="#14532d" stroke="#22c55e" stroke-width="2"/>
+  <text x="981" y="489" text-anchor="middle" class="lbl">50mm 8Ω 1W Speaker</text>
+
+  <!-- Airflow Clearance -->
+  <text x="981" y="532" text-anchor="middle" class="dim">↕ ~18 mm Clearance (Airflow + Ribbon)</text>
+
+  <!-- Socketed Modules Layer -->
+  <rect x="844" y="554" width="136" height="34" rx="4" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2"/>
+  <text x="912" y="575" text-anchor="middle" class="lbl">ESP32-S3 Module</text>
+  <rect x="996" y="554" width="118" height="34" rx="4" fill="#431407" stroke="#f97316" stroke-width="2"/>
+  <text x="1055" y="575" text-anchor="middle" class="lbl">Relays &amp; Toroids</text>
+
+  <!-- Female Socket Headers -->
+  <rect x="854" y="588" width="116" height="16" fill="#334155" stroke="#94a3b8"/>
+  <text x="912" y="600" text-anchor="middle" class="sub">Female Socket Headers</text>
+
+  <!-- Unified Main PCB -->
+  <rect x="822" y="604" width="318" height="16" fill="#064e3b" stroke="#10b981" stroke-width="2"/>
+  <text x="981" y="616" text-anchor="middle" class="sub" fill="#a7f3d0">UNIFIED KiCad MOTHERBOARD (1.6mm FR-4)</text>
+
+  <!-- 10mm Standoffs + Bottom Gap -->
+  <rect x="842" y="620" width="14" height="68" fill="#fbbf24" stroke="#78350f"/>
+  <rect x="1106" y="620" width="14" height="68" fill="#fbbf24" stroke="#78350f"/>
+  <text x="981" y="654" text-anchor="middle" class="dim" fill="#fde68a">10 mm M3 Standoffs (×4)</text>
+  <text x="981" y="672" text-anchor="middle" class="sub">Protects solder pins from aluminum floor</text>
+
+  <!-- Bottom Enclosure Floor -->
+  <rect x="822" y="688" width="318" height="16" fill="#64748b" rx="2"/>
+  <text x="981" y="700" text-anchor="middle" class="sub" fill="#0f172a" font-weight="700">ALUMINUM CHASSIS FLOOR</text>
+
+  <!-- Total Height Callout -->
+  <text x="981" y="742" text-anchor="middle" class="lbl" fill="#7dd3fc">Total Interior Height: 65 mm (2.5")</text>
+  <text x="981" y="760" text-anchor="middle" class="sub">Zero loose jumpers · Rugged field-portable stack</text>
+</svg>

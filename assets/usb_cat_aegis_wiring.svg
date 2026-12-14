@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" role="img" aria-label="Zero-Cost Single-Cable USB-C CAT, PTT, CW, and aegis-hf Wiring Diagram">
+  <defs>
+    <style>
+      .bg { fill: #0f172a; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 22px; font-weight: 800; fill: #f8fafc; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; fill: #94a3b8; }
+      .card { fill: #1e293b; stroke-width: 2; rx: 12; }
+      .hdr { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 15px; font-weight: 800; fill: #f8fafc; }
+      .lbl { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; font-weight: 700; fill: #f8fafc; }
+      .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; fill: #cbd5e1; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; fill: #fbcfe8; }
+      .wire-usb { stroke: #ec4899; stroke-width: 4; fill: none; }
+      .wire-aud { stroke: #22c55e; stroke-width: 2.5; fill: none; stroke-dasharray: 6 4; }
+    </style>
+    <marker id="arr-pink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ec4899"/>
+    </marker>
+    <marker id="arr-grn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1120" height="620" rx="14"/>
+
+  <!-- Header -->
+  <text x="28" y="38" class="title">ZERO-COST ($0.00) SINGLE-CABLE USB-C CAT &amp; AEGIS-HF HOOKUP</text>
+  <text x="28" y="58" class="subtitle">Native ESP32-S3 USB-CDC Serial (115200 8N1) + Hardware RTS/DTR Keying — Zero Extra Chips or Interfaces | John Durham (KD8UFZ)</text>
+
+  <!-- LEFT BOX: COMPUTER / RASPBERRY PI -->
+  <rect x="28" y="96" width="330" height="330" class="card" stroke="#38bdf8"/>
+  <text x="48" y="128" class="hdr" fill="#7dd3fc">HOST COMPUTER / RASPBERRY PI</text>
+  <text x="48" y="148" class="sub">macOS · Linux · Windows (No Drivers Needed!)</text>
+
+  <rect x="48" y="168" width="290" height="66" rx="8" fill="#0f172a" stroke="#ec4899" stroke-width="1.5"/>
+  <text x="60" y="190" class="lbl" fill="#fbcfe8">Supported Ham Radio Apps:</text>
+  <text x="60" y="208" class="mono">aegis-hf · KiloCW · WSJT-X</text>
+  <text x="60" y="224" class="mono">JS8Call · FLRIG · Hamlib (TS-480/K3)</text>
+
+  <rect x="48" y="248" width="290" height="84" rx="8" fill="#0f172a" stroke="#334155"/>
+  <text x="60" y="270" class="lbl">Serial Port Settings:</text>
+  <text x="60" y="288" class="mono">Baud: 115200  |  8-N-1</text>
+  <text x="60" y="304" class="mono">Rig Model: Kenwood / Elecraft K3</text>
+  <text x="60" y="320" class="mono">PTT: CAT or RTS | CW Key: DTR</text>
+
+  <rect x="48" y="346" width="290" height="62" rx="8" fill="#064e3b" stroke="#22c55e"/>
+  <text x="60" y="368" class="lbl" fill="#86efac">Optional Audio (For Voice/Soundcard):</text>
+  <text x="60" y="386" class="sub">Standard 3.5mm TRS cable to PC Soundcard</text>
+  <text x="60" y="400" class="sub">(Direct RF/AF pass-through in EXT-DATA)</text>
+
+  <!-- CENTER: SINGLE USB-C CABLE -->
+  <path class="wire-usb" d="M 358 232 L 732 232" marker-start="url(#arr-pink)" marker-end="url(#arr-pink)"/>
+  <rect x="424" y="156" width="244" height="142" rx="10" fill="#500724" stroke="#ec4899" stroke-width="2"/>
+  <text x="546" y="182" text-anchor="middle" class="hdr" fill="#fbcfe8">1× STANDARD USB-C CABLE</text>
+  <text x="546" y="202" text-anchor="middle" class="mono">Added Hardware Cost: $0.00</text>
+  <line x1="440" y1="212" x2="652" y2="212" stroke="#9d174d"/>
+  <text x="442" y="232" class="sub">• ASCII CAT: FA / MD / TX / RX / IF / ID</text>
+  <text x="442" y="250" class="sub">• Hardware RTS Line → Instant PTT</text>
+  <text x="442" y="268" class="sub">• Hardware DTR Line → Instant CW Key</text>
+  <text x="442" y="286" class="sub">• AE1; / AE0; → Toggle EXT-DATA Mode</text>
+
+  <!-- Optional Audio Bridge line -->
+  <path class="wire-aud" d="M 358 378 L 732 378" marker-start="url(#arr-grn)" marker-end="url(#arr-grn)"/>
+  <rect x="446" y="352" width="200" height="50" rx="8" fill="#052e16" stroke="#22c55e"/>
+  <text x="546" y="373" text-anchor="middle" class="lbl" fill="#86efac">Optional AF Bridge</text>
+  <text x="546" y="390" text-anchor="middle" class="sub">Flat RX / Bypassed Mic Comp</text>
+
+  <!-- RIGHT BOX: NOVIS HEXA-SDR v2.1 -->
+  <rect x="732" y="96" width="360" height="330" class="card" stroke="#a855f7"/>
+  <text x="752" y="128" class="hdr" fill="#d8b4fe">NOVIS HEXA-SDR (v2.1)</text>
+  <text x="752" y="148" class="sub">ESP32-S3-DevKitC-1-N8R2 (CDCOnBoot=cdc)</text>
+
+  <rect x="752" y="168" width="320" height="84" rx="8" fill="#0f172a" stroke="#38bdf8"/>
+  <text x="764" y="190" class="lbl">Automatic Rig Actions:</text>
+  <text x="764" y="208" class="sub">1. Switches Omron G5V-2-DC5 Band Relay</text>
+  <text x="764" y="224" class="sub">2. Tunes Si5351A 4× RX LO &amp; 1× TX Clock</text>
+  <text x="764" y="240" class="sub">3. Lights [CAT: AEGIS-HF] Badge on LCD</text>
+
+  <rect x="752" y="266" width="320" height="72" rx="8" fill="#0f172a" stroke="#f97316"/>
+  <text x="764" y="288" class="lbl" fill="#fdba74">Safety Interlocks Stay Active!</text>
+  <text x="764" y="306" class="sub">• Legal band-edge clamping on FA commands</text>
+  <text x="764" y="322" class="sub">• Automatic PA foldback if SWR &gt; 3.0:1</text>
+
+  <rect x="752" y="352" width="320" height="56" rx="8" fill="#3b0764" stroke="#a855f7"/>
+  <text x="764" y="374" class="lbl" fill="#e9d5ff">EXT-DATA Mode (Menu or AE1;)</text>
+  <text x="764" y="392" class="sub">Bypasses mic compression &amp; flattens RX filter</text>
+
+  <!-- BOTTOM CAT COMMAND CHEAT SHEET -->
+  <rect x="28" y="450" width="1064" height="146" class="card" stroke="#334155"/>
+  <text x="48" y="480" class="hdr" fill="#38bdf8">QUICK CAT COMMAND CHEAT SHEET (TRY IN ANY SERIAL TERMINAL AT 115200 BAUD!)</text>
+
+  <text x="48" y="510" class="mono">FA;</text><text x="148" y="510" class="sub">→ Query VFO frequency (returns FA00007074000;)</text>
+  <text x="48" y="532" class="mono">FA00014074000;</text><text x="168" y="532" class="sub">→ Tune to 14.074 MHz (auto-clicks 20m relay!)</text>
+  <text x="48" y="554" class="mono">MD1; / MD2; / MD3;</text><text x="184" y="554" class="sub">→ Set mode: 1=LSB, 2=USB, 3=CW, 6=EXT-DATA</text>
+  <text x="48" y="576" class="mono">ID;  /  IF;</text><text x="148" y="576" class="sub">→ Radio ID (ID019;) / 38-char status frame</text>
+
+  <text x="580" y="510" class="mono">TX;  /  RX;</text><text x="676" y="510" class="sub">→ Key / Unkey 10W Class-E PA safely</text>
+  <text x="580" y="532" class="mono">AE1; / AE0;</text><text x="676" y="532" class="sub">→ Enable / Disable Aegis-HF EXT-DATA mode</text>
+  <text x="580" y="554" class="mono">USB RTS HIGH</text><text x="676" y="554" class="sub">→ Instant hardware PTT (zero CAT latency)</text>
+  <text x="580" y="576" class="mono">USB DTR HIGH</text><text x="676" y="576" class="sub">→ Instant hardware CW keying (KiloCW / aegis-hf)</text>
+</svg>

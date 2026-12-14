@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 680" width="1120" height="680" role="img" aria-label="Novis Hexa-SDR v2.1 4.0-inch ST7796S Display UI Layout Map">
+  <defs>
+    <style>
+      .bg { fill: #0f172a; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 22px; font-weight: 800; fill: #f8fafc; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; fill: #94a3b8; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .lbl { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; font-weight: 700; fill: #f8fafc; }
+      .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; fill: #cbd5e1; }
+      .coord { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; fill: #38bdf8; }
+      .callout { stroke: #38bdf8; stroke-width: 1.8; fill: none; stroke-dasharray: 4 3; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1120" height="680" rx="14"/>
+
+  <!-- Header -->
+  <text x="28" y="38" class="title">4.0" ST7796S DISPLAY UI MAP (480 × 320 LANDSCAPE @ 40 MHz SPI)</text>
+  <text x="28" y="58" class="subtitle">Top-of-Screen 500 Hz Goertzel CW Decoder Strip (Y = 26..52) + Live VFO + S/SWR Meter + [CAT: AEGIS-HF] Badge | John Durham (KD8UFZ)</text>
+
+  <!-- Outer Bezel for 480x320 screen scaled 1.5x -> 720 x 480 px at (40, 100) -->
+  <rect x="28" y="88" width="744" height="504" rx="14" fill="#1e293b" stroke="#475569" stroke-width="3"/>
+  <rect x="40" y="100" width="720" height="480" rx="4" fill="#020617" stroke="#38bdf8" stroke-width="2"/>
+
+  <!-- ZONE 1: Top System Header (Y = 0..25 -> 39px scaled) -->
+  <rect x="40" y="100" width="720" height="39" fill="#0f172a"/>
+  <text x="52" y="124" class="mono" font-size="15" font-weight="700" fill="#f8fafc">NOVIS HEXA-SDR v2.1  |  KD8UFZ</text>
+  <rect x="404" y="107" width="156" height="24" rx="4" fill="#831843" stroke="#ec4899" stroke-width="1.5"/>
+  <text x="482" y="124" text-anchor="middle" class="mono" font-size="13" font-weight="700" fill="#fbcfe8">[CAT: AEGIS-HF]</text>
+  <text x="574" y="124" class="mono" font-size="14" fill="#7dd3fc">KEY:IAMB 18WPM</text>
+
+  <!-- ZONE 2: TOP 500 Hz CW DECODER STRIP (Y = 26..52 -> 39px scaled) -->
+  <rect x="40" y="139" width="720" height="39" fill="#052e16" stroke="#22c55e" stroke-width="2"/>
+  <rect x="44" y="144" width="96" height="28" rx="4" fill="#14532d"/>
+  <text x="92" y="163" text-anchor="middle" class="mono" font-size="13" font-weight="800" fill="#4ade80">CW 500Hz</text>
+  <!-- Goertzel Tone Lock LED -->
+  <circle cx="154" cy="158" r="6" fill="#22c55e"/>
+  <text x="172" y="164" class="mono" font-size="18" font-weight="700" fill="#bbf7d0">CQ CQ DE KD8UFZ NOVIS HEXA SDR K  _</text>
+
+  <!-- ZONE 3: MAIN VFO DIAL & BADGES (Y = 53..127 -> 111px scaled) -->
+  <rect x="40" y="178" width="720" height="112" fill="#020617"/>
+  <text x="56" y="256" class="mono" font-size="64" font-weight="800" fill="#38bdf8">07.074.00</text>
+  <text x="412" y="254" class="mono" font-size="18" fill="#64748b">MHz</text>
+
+  <!-- Right Badges -->
+  <rect x="476" y="190" width="126" height="38" rx="6" fill="#1e3a8a" stroke="#3b82f6"/>
+  <text x="539" y="215" text-anchor="middle" class="mono" font-size="18" font-weight="800" fill="#ffffff">40m LSB</text>
+
+  <rect x="614" y="190" width="132" height="38" rx="6" fill="#14532d" stroke="#22c55e"/>
+  <text x="680" y="215" text-anchor="middle" class="mono" font-size="18" font-weight="800" fill="#ffffff">PWR: 5.0W</text>
+
+  <rect x="476" y="238" width="126" height="36" rx="6" fill="#1e293b" stroke="#475569"/>
+  <text x="539" y="261" text-anchor="middle" class="mono" font-size="14" fill="#cbd5e1">STEP 1 kHz</text>
+
+  <rect x="614" y="238" width="132" height="36" rx="6" fill="#4c1d95" stroke="#a855f7"/>
+  <text x="680" y="261" text-anchor="middle" class="mono" font-size="14" font-weight="700" fill="#e9d5ff">EXT-DATA: ON</text>
+
+  <!-- ZONE 4: S-METER / TX POWER & SWR BAR (Y = 128..156 -> 42px scaled) -->
+  <rect x="40" y="290" width="720" height="42" fill="#0f172a" stroke="#1e293b"/>
+  <text x="52" y="316" class="mono" font-size="15" font-weight="700" fill="#4ade80">S-METER:</text>
+  <rect x="148" y="302" width="24" height="18" fill="#22c55e"/>
+  <rect x="178" y="302" width="24" height="18" fill="#22c55e"/>
+  <rect x="208" y="302" width="24" height="18" fill="#22c55e"/>
+  <rect x="238" y="302" width="24" height="18" fill="#22c55e"/>
+  <rect x="268" y="302" width="24" height="18" fill="#22c55e"/>
+  <rect x="298" y="302" width="24" height="18" fill="#22c55e"/>
+  <rect x="328" y="302" width="24" height="18" fill="#22c55e"/>
+  <rect x="358" y="302" width="24" height="18" fill="#ef4444"/>
+  <rect x="388" y="302" width="24" height="18" fill="#334155"/>
+  <rect x="418" y="302" width="24" height="18" fill="#334155"/>
+  <text x="466" y="316" class="mono" font-size="15" fill="#fde047">SWR: 1.2:1  |  5.0W</text>
+
+  <!-- ZONE 5: LIVE SPECTRUM SCOPE (Y = 158..224 -> 100px scaled) -->
+  <rect x="40" y="334" width="720" height="100" fill="#020617"/>
+  <line x1="400" y1="334" x2="400" y2="434" stroke="#ef4444" stroke-width="2"/>
+  <polyline points="44,424 80,420 120,418 164,412 198,386 220,418 276,416 320,404 374,414 400,350 426,416 488,410 530,378 560,418 624,412 688,402 756,422" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+  <text x="410" y="352" class="mono" font-size="11" fill="#fca5a5">500 Hz Center Reticle</text>
+
+  <!-- ZONE 6: SCROLLING WATERFALL (Y = 226..320 -> 146px scaled) -->
+  <rect x="40" y="434" width="720" height="146" fill="#081b4b"/>
+  <rect x="190" y="434" width="22" height="146" fill="#0284c7" fill-opacity="0.55"/>
+  <rect x="392" y="434" width="16" height="146" fill="#facc15" fill-opacity="0.85"/>
+  <rect x="522" y="434" width="24" height="146" fill="#38bdf8" fill-opacity="0.65"/>
+  <text x="400" y="514" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="#e0f2fe">LIVE RF WATERFALL (SCROLLS DOWN)</text>
+
+  <!-- RIGHT-SIDE ANNOTATIONS WITH PIXEL COORDINATES -->
+  <line x1="760" y1="118" x2="808" y2="118" class="callout"/>
+  <text x="816" y="114" class="lbl">1. Status &amp; CAT Header</text>
+  <text x="816" y="130" class="coord">Y = 0 .. 25  (480×26 px)</text>
+  <text x="816" y="144" class="sub">Shows [CAT: AEGIS-HF] when USB active</text>
+
+  <line x1="760" y1="158" x2="808" y2="178" class="callout" stroke="#22c55e"/>
+  <text x="816" y="176" class="lbl" fill="#4ade80">2. Top 500 Hz CW Decoder Strip</text>
+  <text x="816" y="192" class="coord">Y = 26 .. 52 (480×26 px)</text>
+  <text x="816" y="206" class="sub">Goertzel 500.0 Hz (fs=10kHz, N=100)</text>
+  <text x="816" y="220" class="sub">Right-to-left scrolling Morse text</text>
+
+  <line x1="760" y1="234" x2="808" y2="256" class="callout"/>
+  <text x="816" y="254" class="lbl">3. Main VFO Dial &amp; Mode Badges</text>
+  <text x="816" y="270" class="coord">Y = 53 .. 127 (480×75 px)</text>
+  <text x="816" y="284" class="sub">7-Segment Frequency, Band, Power, EXT-DATA</text>
+
+  <line x1="760" y1="312" x2="808" y2="330" class="callout"/>
+  <text x="816" y="328" class="lbl">4. S-Meter / Live SWR &amp; Power Bar</text>
+  <text x="816" y="344" class="coord">Y = 128 .. 156 (480×29 px)</text>
+  <text x="816" y="358" class="sub">Switches automatically to TX Watts + SWR</text>
+
+  <line x1="760" y1="384" x2="808" y2="404" class="callout"/>
+  <text x="816" y="402" class="lbl">5. Real-Time RF Spectrum Scope</text>
+  <text x="816" y="418" class="coord">Y = 158 .. 224 (480×67 px)</text>
+  <text x="816" y="432" class="sub">120 bins from LM358AP I/Q pre-amp</text>
+
+  <line x1="760" y1="506" x2="808" y2="506" class="callout"/>
+  <text x="816" y="502" class="lbl">6. Heat-Map Waterfall History</text>
+  <text x="816" y="518" class="coord">Y = 226 .. 320 (480×94 px)</text>
+  <text x="816" y="532" class="sub">Helps spot CW &amp; aegis-hf signals by eye</text>
+
+  <!-- Footer Note -->
+  <text x="40" y="634" class="sub">SPI Bus: 40 MHz FSPI (MOSI=11, SCLK=12, CS=10, DC=13, RST=14, BL=21, TFT_MISO=-1) — Zero screen flicker during live CW decoding.</text>
+</svg>

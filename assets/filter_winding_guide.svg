@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 680" width="1120" height="680" role="img" aria-label="Beginner Toroid Winding, Turn Counting, 270-Degree Spacing, and Enamel Stripping Guide">
+  <defs>
+    <style>
+      .bg { fill: #0f172a; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 22px; font-weight: 800; fill: #f8fafc; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; fill: #94a3b8; }
+      .card { fill: #1e293b; stroke: #334155; stroke-width: 2; rx: 12; }
+      .step { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 15px; font-weight: 800; fill: #38bdf8; }
+      .lbl { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 12px; font-weight: 700; fill: #f8fafc; }
+      .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; fill: #cbd5e1; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; fill: #fde68a; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1120" height="680" rx="14"/>
+
+  <!-- Header -->
+  <text x="28" y="38" class="title">BEGINNER TOROID WINDING GUIDE (KIT C — 6-BAND FILTERS)</text>
+  <text x="28" y="58" class="subtitle">How to Count Turns, Space 26 AWG Wire Evenly Around 270°, and Strip Enamel Like a Pro | John Durham (KD8UFZ)</text>
+
+  <!-- CARD 1: HOW TO COUNT TURNS -->
+  <rect x="28" y="84" width="340" height="330" class="card"/>
+  <text x="48" y="114" class="step">STEP 1: COUNTING TURNS</text>
+  <text x="48" y="134" class="sub">Golden Rule: Every time the wire passes</text>
+  <text x="48" y="150" class="sub">through the CENTER HOLE = 1 TURN!</text>
+
+  <!-- Red T50-2 Toroid Diagram -->
+  <circle cx="198" cy="256" r="68" fill="none" stroke="#dc2626" stroke-width="26"/>
+  <circle cx="198" cy="256" r="55" fill="none" stroke="#7f1d1d" stroke-width="2"/>
+  <circle cx="198" cy="256" r="81" fill="none" stroke="#7f1d1d" stroke-width="2"/>
+
+  <!-- 3 Example Turns with numbers -->
+  <path d="M 110 296 L 146 276 Q 160 256 146 236 L 116 218" fill="none" stroke="#f59e0b" stroke-width="4"/>
+  <path d="M 146 236 Q 180 220 198 188 Q 214 220 198 256" fill="none" stroke="#f59e0b" stroke-width="4"/>
+  <path d="M 198 256 Q 230 226 254 214 Q 252 256 236 276 L 284 296" fill="none" stroke="#f59e0b" stroke-width="4"/>
+
+  <circle cx="164" cy="252" r="10" fill="#0f172a" stroke="#38bdf8"/>
+  <text x="164" y="256" text-anchor="middle" class="mono">1</text>
+  <circle cx="198" cy="232" r="10" fill="#0f172a" stroke="#38bdf8"/>
+  <text x="198" y="236" text-anchor="middle" class="mono">2</text>
+  <circle cx="228" cy="256" r="10" fill="#0f172a" stroke="#38bdf8"/>
+  <text x="228" y="260" text-anchor="middle" class="mono">3</text>
+
+  <text x="198" y="366" text-anchor="middle" class="lbl" fill="#4ade80">Count the wires INSIDE the hole!</text>
+  <text x="198" y="384" text-anchor="middle" class="sub">Never count the outer rim—only the center.</text>
+  <text x="198" y="400" text-anchor="middle" class="sub">Pull each turn snug against the core.</text>
+
+  <!-- CARD 2: 270-DEGREE WIRE SPACING -->
+  <rect x="390" y="84" width="340" height="330" class="card"/>
+  <text x="410" y="114" class="step">STEP 2: 270° EVEN SPACING</text>
+  <text x="410" y="134" class="sub">Spread turns evenly around ~3/4 of the</text>
+  <text x="410" y="150" class="sub">donut, leaving a 90° gap at the bottom.</text>
+
+  <!-- Yellow T37-6 Toroid -->
+  <circle cx="560" cy="256" r="64" fill="none" stroke="#eab308" stroke-width="24"/>
+  <!-- 270° arc indicator -->
+  <path d="M 505 304 A 82 82 0 1 1 615 304" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="5 4"/>
+  <!-- Radial turns around 270° -->
+  <g stroke="#d97706" stroke-width="3.5">
+    <line x1="510" y1="292" x2="530" y2="274"/>
+    <line x1="490" y1="266" x2="518" y2="262"/>
+    <line x1="492" y1="234" x2="520" y2="244"/>
+    <line x1="508" y1="204" x2="532" y2="224"/>
+    <line x1="536" y1="186" x2="548" y2="212"/>
+    <line x1="566" y1="184" x2="564" y2="212"/>
+    <line x1="596" y1="194" x2="582" y2="218"/>
+    <line x1="620" y1="216" x2="596" y2="234"/>
+    <line x1="628" y1="248" x2="600" y2="252"/>
+    <line x1="622" y1="280" x2="596" y2="270"/>
+  </g>
+  <!-- Bottom 90° gap leads -->
+  <line x1="526" y1="298" x2="526" y2="342" stroke="#f59e0b" stroke-width="4"/>
+  <line x1="594" y1="298" x2="594" y2="342" stroke="#f59e0b" stroke-width="4"/>
+  <text x="560" y="330" text-anchor="middle" class="mono" fill="#fca5a5">90° GAP</text>
+
+  <text x="560" y="366" text-anchor="middle" class="lbl" fill="#fde047">Why leave a 90° bottom gap?</text>
+  <text x="560" y="384" text-anchor="middle" class="sub">Keeps input &amp; output leads apart so RF</text>
+  <text x="560" y="400" text-anchor="middle" class="sub">doesn't jump across the coil (low capacitance).</text>
+
+  <!-- CARD 3: ENAMEL STRIPPING & TINNING -->
+  <rect x="752" y="84" width="340" height="330" class="card"/>
+  <text x="772" y="114" class="step">STEP 3: STRIP &amp; TIN ENAMEL</text>
+  <text x="772" y="134" class="sub">Magnet wire has an invisible clear coat</text>
+  <text x="772" y="150" class="sub">that blocks electricity until removed!</text>
+
+  <!-- Wire Graphic 1: Coated -->
+  <text x="778" y="190" class="lbl">A. Raw 26 AWG Magnet Wire (Insulated)</text>
+  <rect x="778" y="200" width="286" height="14" rx="7" fill="#b45309" stroke="#f59e0b" stroke-width="1.5"/>
+
+  <!-- Wire Graphic 2: Scraped -->
+  <text x="778" y="246" class="lbl">B. Scrape 5 mm with Sandpaper / Knife</text>
+  <rect x="778" y="256" width="180" height="14" rx="7" fill="#b45309"/>
+  <rect x="954" y="256" width="110" height="14" rx="4" fill="#fb923c" stroke="#fed7aa"/>
+  <text x="1008" y="286" text-anchor="middle" class="mono">Bright Copper!</text>
+
+  <!-- Wire Graphic 3: Tinned -->
+  <text x="778" y="314" class="lbl">C. Tin with Solder Until Shiny Silver</text>
+  <rect x="778" y="324" width="180" height="14" rx="7" fill="#b45309"/>
+  <rect x="954" y="324" width="110" height="14" rx="4" fill="#cbd5e1" stroke="#f8fafc"/>
+
+  <text x="922" y="370" text-anchor="middle" class="lbl" fill="#4ade80">Pro Tip: Check with Multimeter!</text>
+  <text x="922" y="388" text-anchor="middle" class="sub">Continuity beep between both leads confirms</text>
+  <text x="922" y="404" text-anchor="middle" class="sub">100% clean copper contact before soldering.</text>
+
+  <!-- BOTTOM SUMMARY BAR: KITS-AND-PARTS 30-TOROID COUNT -->
+  <rect x="28" y="436" width="1064" height="218" class="card"/>
+  <text x="48" y="468" class="step">KIT C COMPLETE TOROID INVENTORY (30 CORES TOTAL — ALL 26 AWG ENAMELED WIRE)</text>
+
+  <!-- 3 Core Badges -->
+  <rect x="48" y="486" width="318" height="146" rx="10" fill="#450a0a" stroke="#ef4444" stroke-width="2"/>
+  <circle cx="96" cy="542" r="24" fill="none" stroke="#dc2626" stroke-width="11"/>
+  <text x="136" y="522" class="lbl" fill="#fca5a5">3× T50-2 (Large Red)</text>
+  <text x="136" y="542" class="mono">80m LPF: 26 Turns (×3)</text>
+  <text x="136" y="562" class="sub">High power-handling core for</text>
+  <text x="136" y="578" class="sub">3.5 MHz 10W harmonic filtering.</text>
+  <text x="136" y="608" class="sub" fill="#94a3b8">Source: Kits and Parts</text>
+
+  <rect x="394" y="486" width="328" height="146" rx="10" fill="#431407" stroke="#f97316" stroke-width="2"/>
+  <circle cx="442" cy="542" r="19" fill="none" stroke="#dc2626" stroke-width="9"/>
+  <text x="478" y="518" class="lbl" fill="#fdba74">7× T37-2 (Small Red)</text>
+  <text x="478" y="538" class="mono">80m BPF: 32 Turns (×2)</text>
+  <text x="478" y="556" class="mono">40m LPF: 18 Turns (×3)</text>
+  <text x="478" y="574" class="mono">40m BPF: 23 Turns (×2)</text>
+  <text x="478" y="608" class="sub" fill="#94a3b8">Source: Kits and Parts</text>
+
+  <rect x="750" y="486" width="322" height="146" rx="10" fill="#422006" stroke="#eab308" stroke-width="2"/>
+  <circle cx="798" cy="542" r="19" fill="none" stroke="#eab308" stroke-width="9"/>
+  <text x="834" y="518" class="lbl" fill="#fde047">20× T37-6 (Small Yellow)</text>
+  <text x="834" y="538" class="mono">20m: LPF 15T (×3) | BPF 19T (×2)</text>
+  <text x="834" y="556" class="mono">17m: LPF 13T (×3) | BPF 16T (×2)</text>
+  <text x="834" y="574" class="mono">15m: LPF 12T (×3) | BPF 15T (×2)</text>
+  <text x="834" y="592" class="mono">12m: LPF 11T (×3) | BPF 13T (×2)</text>
+  <text x="834" y="614" class="sub" fill="#94a3b8">Pair all with 100V C0G/NP0 Caps</text>
+</svg>

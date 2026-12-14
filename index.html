@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Novis Hexa-SDR (v2.1) — 6-Band 10W HF SDR Transceiver by John Durham (KD8UFZ)</title>
+  <meta name="description" content="Kid-friendly, open-source 6-band (80m-12m) 10W CW/SSB Software-Defined Radio transceiver with 500 Hz Goertzel CW decoder and zero-cost USB-C CAT (aegis-hf ready) by John Durham (KD8UFZ).">
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --orange: #f97316;
+      --green: #22c55e;
+      --purple: #a855f7;
+      --red: #ef4444;
+      --yellow: #eab308;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0c4a6e 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 4rem 1.5rem 3.5rem;
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--accent);
+      color: #7dd3fc;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.9rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+    h1 {
+      font-size: clamp(2.1rem, 5vw, 3.4rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.75rem;
+    }
+    header p.lead {
+      max-width: 780px;
+      margin: 0 auto 2rem;
+      color: #cbd5e1;
+      font-size: 1.08rem;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.85rem;
+    }
+    .btn {
+      display: inline-block;
+      padding: 0.75rem 1.35rem;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-2px); text-decoration: none; opacity: 0.95; }
+    .btn-primary { background: var(--accent); color: #0f172a; }
+    .btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 5rem;
+    }
+    section { margin-bottom: 4rem; }
+    h2 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin-bottom: 0.6rem;
+      color: #f8fafc;
+    }
+    .section-intro {
+      color: var(--muted);
+      max-width: 820px;
+      margin-bottom: 1.5rem;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 3.5rem;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.2rem;
+      text-align: center;
+    }
+    .stat-card .val {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--accent);
+    }
+    .stat-card .lbl {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+    .kits-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+    .kit-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top-width: 4px;
+      border-radius: 12px;
+      padding: 1.35rem;
+    }
+    .kit-a { border-top-color: var(--accent); }
+    .kit-b { border-top-color: var(--yellow); }
+    .kit-c { border-top-color: var(--orange); }
+    .kit-d { border-top-color: var(--purple); }
+    .kit-e { border-top-color: var(--green); }
+    .kit-cat { border-top-color: #ec4899; }
+    .kit-card h3 { font-size: 1.12rem; margin-bottom: 0.45rem; }
+    .kit-card p { font-size: 0.94rem; color: #cbd5e1; margin-bottom: 0.7rem; }
+    .kit-card ul { padding-left: 1.2rem; color: var(--muted); font-size: 0.89rem; }
+    .kit-card li { margin-bottom: 0.28rem; }
+    .diagram-frame {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem;
+      overflow-x: auto;
+    }
+    .diagram-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 0.8rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.94rem;
+    }
+    th { background: var(--card); color: #e2e8f0; font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: rgba(148, 163, 184, 0.15);
+      padding: 0.15rem 0.4rem;
+      border-radius: 5px;
+      font-size: 0.88em;
+      color: #7dd3fc;
+    }
+    footer {
+      text-align: center;
+      padding: 2.5rem 1.5rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="badge">Version 2.1 · Open-Source Kid-Friendly HF SDR</div>
+    <h1>Novis Hexa-SDR</h1>
+    <p class="lead">
+      A 6-band (80m–12m), 10-Watt CW, SSB &amp; Digital Software-Defined Radio transceiver featuring a live <strong>top-of-screen 500 Hz Goertzel CW Decoder</strong> and <strong>zero-cost single-cable USB-C CAT control</strong> for <code>aegis-hf</code>, WSJT-X, and JS8Call. Designed by <strong>John Durham (KD8UFZ)</strong>.
+    </p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="./assets/BUILD_MANUAL.md">Read Build Manual</a>
+      <a class="btn btn-secondary" href="./assets/BOM.md">Sourced BOM</a>
+      <a class="btn btn-secondary" href="#architecture">Architecture</a>
+      <a class="btn btn-secondary" href="#display-ui">500 Hz CW UI</a>
+      <a class="btn btn-secondary" href="#usb-cat">USB-C CAT &amp; aegis-hf</a>
+      <a class="btn btn-secondary" href="#winding">Toroid Guide</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Key Specs -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="val">6 HF Bands</div>
+        <div class="lbl">80m · 40m · 20m · 17m · 15m · 12m</div>
+      </div>
+      <div class="stat-card">
+        <div class="val">0.1W – 10W</div>
+        <div class="lbl">Adjustable IRF510 Class-E PA</div>
+      </div>
+      <div class="stat-card">
+        <div class="val">500 Hz CW</div>
+        <div class="lbl">Live Top-Strip Goertzel Decoder</div>
+      </div>
+      <div class="stat-card">
+        <div class="val">$0.00 CAT</div>
+        <div class="lbl">USB-C Serial + RTS/DTR (aegis-hf)</div>
+      </div>
+      <div class="stat-card">
+        <div class="val">3S 3200mAh</div>
+        <div class="lbl">Internal 11.1V Li-ion + BMS</div>
+      </div>
+    </div>
+
+    <!-- Modular Kits -->
+    <section id="kits">
+      <h2>Five Modular Kits + Zero-Cost USB-C Expansion</h2>
+      <p class="section-intro">
+        Built on a single unified KiCad motherboard inside a rugged <code>150×100×65mm</code> extruded aluminum enclosure. Commercial breakouts (<code>ESP32-S3-DevKitC-1-N8R2</code> and <code>Si5351A</code>) plug into soldered female socket headers—zero loose Dupont jumpers!
+      </p>
+
+      <div class="kits-grid">
+        <div class="kit-card kit-a">
+          <h3>Kit A — Brain, Screen &amp; Voice</h3>
+          <p>Runs the 500 Hz CW decoder, spectrum waterfall, VFO tuning, and drives the built-in speaker.</p>
+          <ul>
+            <li><code>ESP32-S3-DevKitC-1-N8R2</code> + <code>Si5351A</code> clock synth</li>
+            <li>Hoysond 4.0" <code>320×480</code> <code>ST7796S</code> SPI LCD (40 MHz, <code>TFT_MISO -1</code>)</li>
+            <li>Bourns rotary encoder + 6 tactile buttons + <code>A10K</code> pot</li>
+            <li><code>LM386N-1</code> amp, <strong>50mm 8Ω 1W speaker</strong>, <code>GX16-4</code> hand mic</li>
+          </ul>
+        </div>
+
+        <div class="kit-card kit-b">
+          <h3>Kit B — Safety Gauge (SWR Bridge)</h3>
+          <p>Measures forward and reflected RF power so you always know your antenna is safe before transmitting.</p>
+          <ul>
+            <li><code>FT37-43</code> (<code>623-5943000211</code>) directional coupler</li>
+            <li><code>1N4148</code> diodes, <code>51Ω</code> 1W resistors, <code>10nF</code> caps</li>
+            <li><code>10kΩ</code> calibration trimpots → <code>GPIO 34</code> &amp; <code>GPIO 35</code></li>
+          </ul>
+        </div>
+
+        <div class="kit-card kit-c">
+          <h3>Kit C — Traffic Cop (6-Band Filters)</h3>
+          <p>Blocks broadcast interference on receive and keeps your 10W transmit signal clean and legal.</p>
+          <ul>
+            <li>6× <code>Omron G5V-2-DC5</code> relays + <code>PN2222A</code> drivers</li>
+            <li>Chebyshev LPF + 2-pole BPF w/ 100V C0G/NP0 caps</li>
+            <li>Kits-and-Parts toroids: <code>3× T50-2</code>, <code>7× T37-2</code>, <code>20× T37-6</code></li>
+          </ul>
+        </div>
+
+        <div class="kit-card kit-d">
+          <h3>Kit D — Magic Ears &amp; 10W Muscle</h3>
+          <p>Quadrature Tayloe SDR receiver paired with an ultra-efficient 0.1W–10W Class-E PA.</p>
+          <ul>
+            <li><code>CD74AC74E</code> (4× LO ÷ 4) + <code>FST3253</code> + <code>10nF</code> polypro caps</li>
+            <li><code>LM358AP</code> 40 dB I/Q pre-amp (1.65V virtual ground)</li>
+            <li><code>CD74ACT08E</code> + <code>IRF510</code> + <code>330pF</code> C0G + <code>FT37-43</code> 1:4</li>
+          </ul>
+        </div>
+
+        <div class="kit-card kit-e">
+          <h3>Kit E — Armored Box &amp; Wall Isolation</h3>
+          <p>Separates DC power charging on the Left Wall from sensitive RF &amp; audio jacks on the Right Wall.</p>
+          <ul>
+            <li><strong>Left Wall:</strong> <code>12V Operate</code>, <code>12.6V Charge Only</code> (direct to 3S 11.1V 3200mAh Li-ion + BMS), front-left <strong>DPDT Center-Off</strong> switch</li>
+            <li><strong>Right Wall:</strong> <code>BNC</code> antenna, <code>3.5mm TRS Keyer</code> (<code>GPIO 8/9</code> auto TS/TRS), <code>3.5mm TRS Switched Headphone</code> jack</li>
+          </ul>
+        </div>
+
+        <div class="kit-card kit-cat">
+          <h3>Zero-Cost USB-C CAT &amp; aegis-hf</h3>
+          <p>Full computer control over the ESP32-S3's native USB-C port with $0.00 added hardware.</p>
+          <ul>
+            <li><code>115200 baud</code> Kenwood/Elecraft CAT (<code>FA</code>, <code>MD</code>, <code>TX</code>, <code>RX</code>, <code>IF</code>, <code>ID</code>)</li>
+            <li>Hardware <code>RTS</code> PTT &amp; <code>DTR</code> CW line polling</li>
+            <li><code>EXT-DATA</code> mode with live <code>[CAT: AEGIS-HF]</code> LCD badge</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. System Architecture -->
+    <section id="architecture">
+      <h2>1. System Architecture (RX / TX / DSP / USB-CAT)</h2>
+      <p class="section-intro">
+        Trace how radio signals travel from the right-wall BNC jack through the SWR bridge, 6-band filter matrix, and Tayloe mixer into the ESP32-S3 DSP—and how the native USB-C port links directly to <code>aegis-hf</code>, WSJT-X, and JS8Call.
+      </p>
+      <div class="diagram-frame">
+        <img src="./assets/architecture.svg" alt="Novis Hexa-SDR v2.1 System Architecture Diagram">
+      </div>
+    </section>
+
+    <!-- 2. Display UI Layout -->
+    <section id="display-ui">
+      <h2>2. 4.0" ST7796S Screen Map &amp; Top 500 Hz CW Decoder Strip</h2>
+      <p class="section-intro">
+        Our Goertzel DSP engine locks cleanly onto <code>500.0 Hz</code> (<code>10 kHz</code> sample rate, <code>N = 100</code>) and scrolls decoded Morse code right across the top banner (<code>Y = 26..52</code>) right above the main VFO dial and S/SWR meter.
+      </p>
+      <div class="diagram-frame">
+        <img src="./assets/display_ui_layout.svg" alt="Novis Hexa-SDR v2.1 4.0 inch ST7796S Display UI Map">
+      </div>
+    </section>
+
+    <!-- 3. Chassis & 3D Stacking -->
+    <section id="chassis">
+      <h2>3. Chassis Layout &amp; 3D Internal Stacking Guide</h2>
+      <p class="section-intro">
+        Left/Right wall isolation keeps noisy charging wires far away from the BNC antenna and keyer jacks, while 10 mm standoffs give the unified motherboard clean airflow inside the <code>150×100×65 mm</code> enclosure.
+      </p>
+      <div class="diagram-frame">
+        <img src="./assets/chassis_layout.svg" alt="Novis Hexa-SDR v2.1 Chassis and 3D Stacking Layout">
+      </div>
+    </section>
+
+    <!-- 4. Toroid Filter Winding Guide -->
+    <section id="winding">
+      <h2>4. Beginner Toroid Winding Guide (270° Spacing &amp; Turn Counting)</h2>
+      <p class="section-intro">
+        Never wound a toroid before? Every pass of the 26 AWG wire through the center hole counts as one turn! Follow this visual guide for exact turn counting, 270° spacing, and enamel stripping.
+      </p>
+      <div class="diagram-frame">
+        <img src="./assets/filter_winding_guide.svg" alt="Beginner Toroid Winding, Turn Counting, and Enamel Stripping Guide">
+      </div>
+    </section>
+
+    <!-- 5. USB-C CAT & aegis-hf Wiring -->
+    <section id="usb-cat">
+      <h2>5. Zero-Cost USB-C CAT &amp; aegis-hf Digital Hookup</h2>
+      <p class="section-intro">
+        Connect a standard USB-C cable from your laptop or Raspberry Pi directly to the ESP32-S3 for instant frequency control, hardware <code>RTS</code>/<code>DTR</code> PTT &amp; CW keying, and <code>EXT-DATA</code> digital operation.
+      </p>
+      <div class="diagram-frame">
+        <img src="./assets/usb_cat_aegis_wiring.svg" alt="Zero-Cost Single-Cable USB-C CAT and aegis-hf Hookup Diagram">
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p><strong>Novis Hexa-SDR (v2.1)</strong> · Designed by John Durham (<strong>KD8UFZ</strong>)</p>
+    <p style="margin-top:0.35rem;">Open-Source Hardware &amp; Firmware · Built for Students, STEM Clubs &amp; Beginner Ham Operators · 73!</p>
+  </footer>
+
+</body>
+</html>
