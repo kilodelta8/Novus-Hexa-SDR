@@ -1,0 +1,236 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" width="1200" height="780" role="img" aria-label="Novis Hexa-SDR v2.0 System Architecture Diagram">
+  <defs>
+    <style>
+      .bg { fill: #0f172a; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 24px; font-weight: 800; fill: #f8fafc; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; fill: #94a3b8; }
+      .kit-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 800; letter-spacing: 0.6px; }
+      .box { fill: #1e293b; stroke-width: 2; rx: 8; }
+      .box-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 13px; font-weight: 700; fill: #f8fafc; }
+      .box-sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; fill: #cbd5e1; }
+      .tag { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; fill: #e2e8f0; }
+      .wire-rf { stroke: #f97316; stroke-width: 2.6; fill: none; }
+      .wire-lo { stroke: #a855f7; stroke-width: 2.2; fill: none; stroke-dasharray: 6 3; }
+      .wire-iq { stroke: #38bdf8; stroke-width: 2.4; fill: none; }
+      .wire-ctrl { stroke: #94a3b8; stroke-width: 1.8; fill: none; }
+      .wire-pwr { stroke: #ef4444; stroke-width: 2.6; fill: none; }
+      .wire-aud { stroke: #22c55e; stroke-width: 2.2; fill: none; }
+      .legend-txt { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-size: 11px; fill: #cbd5e1; }
+    </style>
+    <marker id="arr-rf" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f97316"/>
+    </marker>
+    <marker id="arr-lo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a855f7"/>
+    </marker>
+    <marker id="arr-iq" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
+    </marker>
+    <marker id="arr-pwr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/>
+    </marker>
+    <marker id="arr-aud" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect class="bg" width="1200" height="780" rx="14"/>
+
+  <!-- Header -->
+  <text x="30" y="40" class="title">NOVIS HEXA-SDR (v2.0) — SYSTEM ARCHITECTURE</text>
+  <text x="30" y="60" class="subtitle">6-Band HF Transceiver (80m · 40m · 20m · 17m · 15m · 12m) | CW &amp; SSB | 0.1W–10W Class-E PA | Designed by John Steven Durham (KD8UFZ)</text>
+
+  <!-- ==================== KIT E: LEFT WALL (POWER) ==================== -->
+  <rect x="24" y="84" width="230" height="250" rx="12" fill="#450a0a" fill-opacity="0.35" stroke="#ef4444" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="36" y="106" class="kit-title" fill="#fca5a5">KIT E — LEFT WALL (POWER)</text>
+
+  <rect x="38" y="120" width="202" height="50" class="box" stroke="#ef4444"/>
+  <text x="50" y="140" class="box-title">12V Operate Barrel Jack</text>
+  <text x="50" y="157" class="box-sub">External Regulated 12–13.8V DC</text>
+
+  <rect x="38" y="182" width="202" height="62" class="box" stroke="#ef4444"/>
+  <text x="50" y="202" class="box-title">12.6V Charge Only Jack</text>
+  <text x="50" y="218" class="box-sub">Wired direct to internal pack:</text>
+  <text x="50" y="233" class="tag">3S 11.1V 3200mAh Li-ion + BMS</text>
+
+  <rect x="38" y="256" width="202" height="62" class="box" stroke="#f87171"/>
+  <text x="50" y="276" class="box-title">DPDT Center-Off Switch</text>
+  <text x="50" y="292" class="box-sub">Front-Left: BATT / OFF / EXT 12V</text>
+  <text x="50" y="308" class="tag">Feeds 12V PA Rail + 5V / 3.3V Regs</text>
+
+  <!-- ==================== KIT A: CONTROL, UI & AUDIO ==================== -->
+  <rect x="24" y="352" width="440" height="366" rx="12" fill="#0c4a6e" fill-opacity="0.32" stroke="#38bdf8" stroke-width="2"/>
+  <text x="36" y="374" class="kit-title" fill="#7dd3fc">KIT A — BRAIN, DISPLAY &amp; AUDIO (SOCKETED ON MAIN PCB)</text>
+
+  <rect x="38" y="390" width="205" height="118" class="box" stroke="#38bdf8"/>
+  <text x="50" y="410" class="box-title">ESP32-S3-DevKitC-1-N8R2</text>
+  <text x="50" y="427" class="box-sub">Dual-Core 240 MHz · 8MB Flash</text>
+  <text x="50" y="443" class="box-sub">DSP Waterfall, VFO &amp; CW Keyer</text>
+  <text x="50" y="461" class="tag">I2C: GPIO 17/18 | SPI: 40 MHz</text>
+  <text x="50" y="477" class="tag">SWR ADC: GPIO 34 (F) / 35 (R)</text>
+  <text x="50" y="493" class="tag">Keyer: GPIO 8 (Tip) / 9 (Ring)</text>
+
+  <rect x="256" y="390" width="194" height="72" class="box" stroke="#38bdf8"/>
+  <text x="268" y="410" class="box-title">Hoysond 4.0" ST7796S</text>
+  <text x="268" y="427" class="box-sub">320×480 SPI LCD @ 40 MHz</text>
+  <text x="268" y="444" class="tag">TFT_MISO = -1 (Write-Only)</text>
+
+  <rect x="256" y="474" width="194" height="62" class="box" stroke="#a855f7"/>
+  <text x="268" y="494" class="box-title">Si5351A Clock Synth</text>
+  <text x="268" y="510" class="box-sub">Socketed I2C Breakout</text>
+  <text x="268" y="526" class="tag">CLK0: 4× RX LO | CLK1: TX</text>
+
+  <rect x="38" y="522" width="205" height="66" class="box" stroke="#38bdf8"/>
+  <text x="50" y="542" class="box-title">Front Controls &amp; Mic</text>
+  <text x="50" y="558" class="box-sub">Bourns Encoder + 6 Buttons</text>
+  <text x="50" y="574" class="tag">GX16-4 Hand Mic (PTT + Audio)</text>
+
+  <rect x="38" y="602" width="412" height="100" class="box" stroke="#22c55e"/>
+  <text x="50" y="622" class="box-title">Audio Stage: A10K Pot → LM386N-1 Amp → Built-in 50mm 8Ω 1W Speaker</text>
+  <text x="50" y="640" class="box-sub">Audio-taper volume pot feeds LM386N-1 speaker driver + CW sidetone summing node.</text>
+  <text x="50" y="658" class="box-sub">Output routes through Right-Wall 3.5mm TRS Switched Headphone Jack:</text>
+  <text x="50" y="676" class="tag">Headphones Unplugged → Internal 50mm 8Ω Speaker | Plugged In → Auto-Mutes Speaker</text>
+  <text x="50" y="692" class="tag">Clean Ground Return isolated from RF PA ground plane</text>
+
+  <!-- ==================== KIT D: TAYLOE SDR + 10W CLASS-E PA ==================== -->
+  <rect x="276" y="84" width="420" height="250" rx="12" fill="#3b0764" fill-opacity="0.32" stroke="#a855f7" stroke-width="2"/>
+  <text x="288" y="106" class="kit-title" fill="#d8b4fe">KIT D — TAYLOE SDR RX &amp; 10W CLASS-E PA</text>
+
+  <!-- RX Chain -->
+  <rect x="290" y="120" width="186" height="94" class="box" stroke="#38bdf8"/>
+  <text x="302" y="140" class="box-title">RX Quadrature Front-End</text>
+  <text x="302" y="157" class="box-sub">CD74AC74E (4× LO ÷ 4)</text>
+  <text x="302" y="173" class="box-sub">FST3253 Tayloe Mixer</text>
+  <text x="302" y="189" class="tag">10nF Polypropylene Caps</text>
+  <text x="302" y="204" class="tag">0° / 90° / 180° / 270° I/Q</text>
+
+  <rect x="492" y="120" width="190" height="94" class="box" stroke="#38bdf8"/>
+  <text x="504" y="140" class="box-title">LM358AP I/Q Pre-Amp</text>
+  <text x="504" y="157" class="box-sub">40 dB Baseband Gain</text>
+  <text x="504" y="173" class="box-sub">1.65V Virtual Ground Bias</text>
+  <text x="504" y="191" class="tag">I-Ch → ESP32 GPIO 1</text>
+  <text x="504" y="206" class="tag">Q-Ch → ESP32 GPIO 2</text>
+
+  <!-- TX Chain -->
+  <rect x="290" y="228" width="392" height="92" class="box" stroke="#f97316"/>
+  <text x="302" y="248" class="box-title">0.1W – 10W Class-E Power Amplifier (CW &amp; SSB)</text>
+  <text x="302" y="266" class="box-sub">CD74ACT08E Gate Driver → IRF510 MOSFET (Heatsinked to Chassis)</text>
+  <text x="302" y="284" class="tag">330pF 100V C0G Shunt Cap | FT37-43 1:4 Bifilar Drain Transformer</text>
+  <text x="302" y="302" class="tag">ESP32 PWM Envelope / Power Control (0.1W QRPp to 10W Max)</text>
+
+  <!-- ==================== KIT C: 6-BAND FILTER BANK ==================== -->
+  <rect x="716" y="84" width="246" height="390" rx="12" fill="#431407" fill-opacity="0.35" stroke="#f97316" stroke-width="2"/>
+  <text x="728" y="106" class="kit-title" fill="#fdba74">KIT C — 6-BAND FILTER BANK</text>
+
+  <rect x="730" y="120" width="218" height="62" class="box" stroke="#f97316"/>
+  <text x="742" y="140" class="box-title">6× Omron G5V-2-DC5 Relays</text>
+  <text x="742" y="156" class="box-sub">Driven by 6× PN2222A + 1N4148</text>
+  <text x="742" y="172" class="tag">Selects 1 of 6 Bands (80m–12m)</text>
+
+  <rect x="730" y="196" width="218" height="264" class="box" stroke="#fb923c"/>
+  <text x="742" y="216" class="box-title">Chebyshev LPF + 2-Pole BPF</text>
+  <text x="742" y="233" class="box-sub">26 AWG Wire · 100V C0G/NP0 Caps</text>
+  <line x1="742" y1="242" x2="936" y2="242" stroke="#475569" stroke-width="1"/>
+  <text x="742" y="262" class="tag">80m (3.5MHz LSB): 3×T50-2 (26T)</text>
+  <text x="742" y="278" class="tag">                  2×T37-2 (32T)</text>
+  <text x="742" y="302" class="tag">40m (7.0MHz LSB): 3×T37-2 (18T)</text>
+  <text x="742" y="318" class="tag">                  2×T37-2 (23T)</text>
+  <text x="742" y="342" class="tag">20m (14.0MHz USB): 5×T37-6</text>
+  <text x="742" y="366" class="tag">17m (18.1MHz USB): 5×T37-6</text>
+  <text x="742" y="390" class="tag">15m (21.0MHz USB): 5×T37-6</text>
+  <text x="742" y="414" class="tag">12m (24.9MHz USB): 5×T37-6</text>
+  <text x="742" y="446" class="box-sub">Total: 3×T50-2, 7×T37-2, 20×T37-6</text>
+
+  <!-- ==================== KIT B: SWR & POWER BRIDGE ==================== -->
+  <rect x="484" y="492" width="478" height="122" rx="12" fill="#422006" fill-opacity="0.35" stroke="#eab308" stroke-width="2"/>
+  <text x="496" y="514" class="kit-title" fill="#fde047">KIT B — SWR &amp; RF POWER DIRECTIONAL COUPLER</text>
+
+  <rect x="498" y="528" width="450" height="72" class="box" stroke="#eab308"/>
+  <text x="510" y="548" class="box-title">FT37-43 (623-5943000211) Tandem Match Bridge</text>
+  <text x="510" y="566" class="box-sub">1N4148 Detector Diodes · 51Ω 1W Load Resistors · 10nF Bypass Caps · 10kΩ Trimpots</text>
+  <text x="510" y="585" class="tag">Forward Voltage → ESP32 GPIO 34  |  Reflected Voltage → ESP32 GPIO 35</text>
+
+  <!-- ==================== KIT E: RIGHT WALL (RF & AUDIO) ==================== -->
+  <rect x="980" y="84" width="196" height="530" rx="12" fill="#064e3b" fill-opacity="0.32" stroke="#22c55e" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="992" y="106" class="kit-title" fill="#86efac">KIT E — RIGHT WALL</text>
+  <text x="992" y="122" class="box-sub">(RF &amp; AUDIO ISOLATION)</text>
+
+  <rect x="992" y="146" width="172" height="86" class="box" stroke="#f97316"/>
+  <text x="1004" y="168" class="box-title">BNC Antenna Jack</text>
+  <text x="1004" y="186" class="box-sub">50Ω RF Input / Output</text>
+  <text x="1004" y="204" class="tag">Connect Antenna or</text>
+  <text x="1004" y="218" class="tag">50Ω Dummy Load</text>
+
+  <rect x="992" y="294" width="172" height="122" class="box" stroke="#38bdf8"/>
+  <text x="1004" y="316" class="box-title">3.5mm TRS Keyer</text>
+  <text x="1004" y="334" class="tag">Tip  → GPIO 8 (Dot)</text>
+  <text x="1004" y="350" class="tag">Ring → GPIO 9 (Dash)</text>
+  <text x="1004" y="370" class="box-sub">Boot Auto-Detect:</text>
+  <text x="1004" y="386" class="box-sub">• Mono TS = Straight Key</text>
+  <text x="1004" y="402" class="box-sub">• Stereo TRS = Iambic</text>
+
+  <rect x="992" y="458" width="172" height="118" class="box" stroke="#22c55e"/>
+  <text x="1004" y="480" class="box-title">3.5mm TRS Switched</text>
+  <text x="1004" y="497" class="box-title">Headphone Jack</text>
+  <text x="1004" y="518" class="box-sub">Normal-Closed Switch</text>
+  <text x="1004" y="534" class="box-sub">Cuts internal 50mm 8Ω</text>
+  <text x="1004" y="550" class="box-sub">speaker on plug-in</text>
+
+  <!-- ==================== SIGNAL & POWER WIRES ==================== -->
+  <!-- Power from DPDT Switch to PA & Main Board -->
+  <path class="wire-pwr" d="M 240 286 L 290 286" marker-end="url(#arr-pwr)"/>
+  <path class="wire-pwr" d="M 140 318 L 140 390" marker-end="url(#arr-pwr)"/>
+
+  <!-- Si5351A LO to CD74AC74E & Class-E PA -->
+  <path class="wire-lo" d="M 353 474 L 353 320" marker-end="url(#arr-lo)"/>
+  <path class="wire-lo" d="M 353 340 L 320 340 L 320 214" marker-end="url(#arr-lo)"/>
+
+  <!-- RX I/Q from LM358AP to ESP32-S3 -->
+  <path class="wire-iq" d="M 587 214 L 587 222 L 478 222 L 478 446 L 243 446" marker-end="url(#arr-iq)"/>
+
+  <!-- TX PA Output to Kit C Filter Bank -->
+  <path class="wire-rf" d="M 682 274 L 730 274" marker-end="url(#arr-rf)"/>
+
+  <!-- Kit C Filter Bank to Kit B SWR Bridge -->
+  <path class="wire-rf" d="M 839 460 L 839 528" marker-end="url(#arr-rf)"/>
+
+  <!-- Kit B SWR Bridge to Right-Wall BNC -->
+  <path class="wire-rf" d="M 948 564 L 970 564 L 970 189 L 992 189" marker-end="url(#arr-rf)"/>
+
+  <!-- Kit B SWR Telemetry back to ESP32-S3 GPIO 34/35 -->
+  <path class="wire-ctrl" d="M 498 564 L 468 564 L 468 474 L 243 474" marker-end="url(#arr-ctrl)"/>
+
+  <!-- Right-Wall Keyer to ESP32-S3 GPIO 8/9 -->
+  <path class="wire-ctrl" d="M 992 355 L 966 355 L 966 648 L 472 648 L 472 490 L 243 490" marker-end="url(#arr-ctrl)"/>
+
+  <!-- Kit A Audio to Right-Wall Headphone Jack -->
+  <path class="wire-aud" d="M 450 670 L 1078 670 L 1078 576" marker-end="url(#arr-aud)"/>
+
+  <!-- ESP32 to Display & Si5351A -->
+  <path class="wire-ctrl" d="M 243 424 L 256 424" marker-end="url(#arr-ctrl)"/>
+  <path class="wire-ctrl" d="M 243 502 L 256 502" marker-end="url(#arr-ctrl)"/>
+
+  <!-- ==================== LEGEND BAR ==================== -->
+  <rect x="24" y="730" width="1152" height="36" rx="8" fill="#1e293b" stroke="#334155"/>
+  <line x1="44" y1="748" x2="74" y2="748" class="wire-rf"/>
+  <text x="82" y="752" class="legend-txt">50Ω RF Signal Path</text>
+
+  <line x1="220" y1="748" x2="250" y2="748" class="wire-lo"/>
+  <text x="258" y="752" class="legend-txt">Si5351A Clock / 4× LO</text>
+
+  <line x1="418" y1="748" x2="448" y2="748" class="wire-iq"/>
+  <text x="456" y="752" class="legend-txt">I/Q Baseband Audio</text>
+
+  <line x1="600" y1="748" x2="630" y2="748" class="wire-pwr"/>
+  <text x="638" y="752" class="legend-txt">DC Power (12V / 3S Li-ion)</text>
+
+  <line x1="820" y1="748" x2="850" y2="748" class="wire-aud"/>
+  <text x="858" y="752" class="legend-txt">Speaker / Headphone Audio</text>
+
+  <line x1="1032" y1="748" x2="1062" y2="748" class="wire-ctrl"/>
+  <text x="1070" y="752" class="legend-txt">GPIO / Control</text>
+</svg>

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Novis Hexa-SDR (v2.0) — 6-Band 10W HF SDR Transceiver by KD8UFZ</title>
+  <meta name="description" content="Kid-friendly, open-source 6-band (80m-12m) 10W CW/SSB Software-Defined Radio transceiver designed by John Steven Durham (KD8UFZ).">
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --orange: #f97316;
+      --green: #22c55e;
+      --purple: #a855f7;
+      --red: #ef4444;
+      --yellow: #eab308;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0c4a6e 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 4rem 1.5rem 3.5rem;
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--accent);
+      color: #7dd3fc;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.9rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+    h1 {
+      font-size: clamp(2.1rem, 5vw, 3.4rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.75rem;
+    }
+    header p.lead {
+      max-width: 740px;
+      margin: 0 auto 2rem;
+      color: #cbd5e1;
+      font-size: 1.1rem;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.85rem;
+    }
+    .btn {
+      display: inline-block;
+      padding: 0.75rem 1.4rem;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-2px); text-decoration: none; opacity: 0.95; }
+    .btn-primary { background: var(--accent); color: #0f172a; }
+    .btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    main {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 5rem;
+    }
+    section { margin-bottom: 4rem; }
+    h2 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin-bottom: 0.6rem;
+      color: #f8fafc;
+    }
+    .section-intro {
+      color: var(--muted);
+      max-width: 780px;
+      margin-bottom: 1.75rem;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1rem;
+      margin-bottom: 3.5rem;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      text-align: center;
+    }
+    .stat-card .val {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--accent);
+    }
+    .stat-card .lbl {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+    .kits-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+    .kit-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top-width: 4px;
+      border-radius: 12px;
+      padding: 1.4rem;
+    }
+    .kit-a { border-top-color: var(--accent); }
+    .kit-b { border-top-color: var(--yellow); }
+    .kit-c { border-top-color: var(--orange); }
+    .kit-d { border-top-color: var(--purple); }
+    .kit-e { border-top-color: var(--green); }
+    .kit-card h3 { font-size: 1.15rem; margin-bottom: 0.5rem; }
+    .kit-card p { font-size: 0.95rem; color: #cbd5e1; margin-bottom: 0.75rem; }
+    .kit-card ul { padding-left: 1.2rem; color: var(--muted); font-size: 0.9rem; }
+    .kit-card li { margin-bottom: 0.3rem; }
+    .diagram-frame {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem;
+      overflow-x: auto;
+    }
+    .diagram-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 0.85rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+    th { background: var(--card); color: #e2e8f0; font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: rgba(148, 163, 184, 0.15);
+      padding: 0.15rem 0.4rem;
+      border-radius: 5px;
+      font-size: 0.88em;
+      color: #7dd3fc;
+    }
+    footer {
+      text-align: center;
+      padding: 2.5rem 1.5rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="badge">Version 2.0 · Open-Source Amateur Radio Project</div>
+    <h1>Novis Hexa-SDR</h1>
+    <p class="lead">
+      A kid-friendly, 6-band (80m–12m), 10-Watt CW &amp; SSB Software-Defined Radio transceiver built on a single unified motherboard with zero loose jumper wires. Designed by <strong>John Steven Durham (KD8UFZ)</strong>.
+    </p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="BUILD_MANUAL.md">Read the Build Manual</a>
+      <a class="btn btn-secondary" href="BOM.md">View Sourced Parts List (BOM)</a>
+      <a class="btn btn-secondary" href="#architecture">Explore Architecture</a>
+      <a class="btn btn-secondary" href="#chassis">View Enclosure Layout</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Quick Specs -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="val">6 HF Bands</div>
+        <div class="lbl">80m · 40m · 20m · 17m · 15m · 12m</div>
+      </div>
+      <div class="stat-card">
+        <div class="val">0.1W – 10W</div>
+        <div class="lbl">Adjustable IRF510 Class-E PA</div>
+      </div>
+      <div class="stat-card">
+        <div class="val">CW &amp; SSB</div>
+        <div class="lbl">LSB (80/40m) · USB (20–12m)</div>
+      </div>
+      <div class="stat-card">
+        <div class="val">4.0" 320×480</div>
+        <div class="lbl">ST7796S SPI LCD @ 40 MHz</div>
+      </div>
+      <div class="stat-card">
+        <div class="val">3S 3200mAh</div>
+        <div class="lbl">Internal 11.1V Li-ion + BMS</div>
+      </div>
+    </div>
+
+    <!-- Kid-Friendly How It Works -->
+    <section id="kits">
+      <h2>How the Radio Works: Five Modular Kits (A–E)</h2>
+      <p class="section-intro">
+        Instead of dumping 150 parts on your desk all at once, the Novis Hexa-SDR v2.0 is organized into five clear functional kits on one unified KiCad motherboard. Commercial breakouts (<code>ESP32-S3-DevKitC-1-N8R2</code> and <code>Si5351A</code>) plug right into soldered female headers—no fragile Dupont jumper wires!
+      </p>
+
+      <div class="kits-grid">
+        <div class="kit-card kit-a">
+          <h3>Kit A — The Brain, Screen &amp; Voice</h3>
+          <p>Runs the live spectrum/waterfall display, tunes the radio, decodes your Morse key, and drives the built-in speaker.</p>
+          <ul>
+            <li><code>ESP32-S3-DevKitC-1-N8R2</code> + <code>Si5351A</code> clock synthesizer</li>
+            <li>Hoysond 4.0" <code>320×480</code> <code>ST7796S</code> SPI LCD (<code>TFT_MISO -1</code>)</li>
+            <li>Bourns rotary encoder + 6 tactile buttons + <code>A10K</code> volume pot</li>
+            <li><code>LM386N-1</code> amp, <strong>50mm 8Ω 1W speaker</strong>, <code>GX16-4</code> hand mic</li>
+          </ul>
+        </div>
+
+        <div class="kit-card kit-b">
+          <h3>Kit B — The Safety Gauge (SWR Bridge)</h3>
+          <p>Measures how much power goes out to your antenna—and how much bounces back—so you never cook your transmitter.</p>
+          <ul>
+            <li><code>FT37-43</code> (<code>623-5943000211</code>) directional coupler</li>
+            <li><code>1N4148</code> detector diodes &amp; <code>51Ω</code> 1W termination resistors</li>
+            <li><code>10nF</code> RF filter caps &amp; <code>10kΩ</code> calibration trimpots</li>
+            <li>Feeds <code>GPIO 34</code> (Forward) and <code>GPIO 35</code> (Reflected)</li>
+          </ul>
+        </div>
+
+        <div class="kit-card kit-c">
+          <h3>Kit C — The Traffic Cop (6-Band Filters)</h3>
+          <p>Blocks unwanted radio interference while listening and keeps your transmitted signal squeaky-clean on the air.</p>
+          <ul>
+            <li>6× <code>Omron G5V-2-DC5</code> relays + <code>PN2222A</code> transistor drivers</li>
+            <li>Chebyshev LPF + 2-pole BPF per band with 100V C0G/NP0 caps</li>
+            <li>Hand-wound 26 AWG toroids: <code>3× T50-2</code>, <code>7× T37-2</code>, <code>20× T37-6</code></li>
+            <li>80m replaces 10m in v2.0 with zero extra relays needed</li>
+          </ul>
+        </div>
+
+        <div class="kit-card kit-d">
+          <h3>Kit D — Magic Ears &amp; Muscle (SDR + PA)</h3>
+          <p>Turns faint worldwide radio waves into stereo I/Q signals, and boosts your CW/SSB signal up to 10 Watts!</p>
+          <ul>
+            <li><code>CD74AC74E</code> 4× LO ÷ 4 quadrature clock splitter</li>
+            <li><code>FST3253</code> Tayloe mixer + <code>10nF</code> polypropylene sampling caps</li>
+            <li><code>LM358AP</code> 40 dB pre-amp at 1.65V virtual ground</li>
+            <li><code>CD74ACT08E</code> + <code>IRF510</code> Class-E PA, <code>330pF</code> C0G, <code>FT37-43</code> 1:4</li>
+          </ul>
+        </div>
+
+        <div class="kit-card kit-e">
+          <h3>Kit E — Armored Box &amp; Wall Isolation</h3>
+          <p>Keeps noisy power charging wires on the left wall and sensitive radio/audio jacks on the right wall inside a rugged aluminum box.</p>
+          <ul>
+            <li><code>6.0" × 4.0" × 2.5"</code> (<code>150×100×65mm</code>) extruded aluminum box</li>
+            <li><strong>Left Wall:</strong> <code>12V Operate</code>, <code>12.6V Charge Only</code> (direct to internal 3S 11.1V 3200mAh Li-ion BMS), front-left <strong>DPDT Center-Off</strong> switch</li>
+            <li><strong>Right Wall:</strong> <code>BNC</code> antenna, <code>3.5mm TRS Keyer</code> (<code>GPIO 8/9</code> auto-detect TS vs TRS), <code>3.5mm TRS Switched Headphone</code> jack</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture Diagram -->
+    <section id="architecture">
+      <h2>System Architecture Diagram</h2>
+      <p class="section-intro">
+        Follow the colored arrows to trace how an incoming radio wave enters the right-wall BNC jack, passes through the SWR bridge and band filter, gets sampled by the Tayloe mixer, and turns into sound—and how your transmit signal travels the reverse path at up to 10 Watts.
+      </p>
+      <div class="diagram-frame">
+        <img src="assets/architecture.svg" alt="Novis Hexa-SDR v2.0 System Architecture Diagram">
+      </div>
+    </section>
+
+    <!-- Chassis Layout Diagram -->
+    <section id="chassis">
+      <h2>Enclosure &amp; Mechanical Chassis Layout</h2>
+      <p class="section-intro">
+        The unified motherboard mounts cleanly on four 10 mm standoffs inside the <code>150 × 100 × 65 mm</code> aluminum enclosure. Notice how power stays strictly on the Left Wall while RF and audio stay on the Right Wall.
+      </p>
+      <div class="diagram-frame">
+        <img src="assets/chassis_layout.svg" alt="Novis Hexa-SDR v2.0 Mechanical Chassis Layout">
+      </div>
+    </section>
+
+    <!-- 6-Band Table -->
+    <section id="bands">
+      <h2>6-Band Coverage &amp; Toroid Summary</h2>
+      <p class="section-intro">
+        Each band automatically selects its matching relay, default sideband (LSB below 10 MHz, USB above 10 MHz), and custom-wound filter network.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Band</th>
+            <th>Frequency Range</th>
+            <th>Default SSB</th>
+            <th>LPF Toroids (3×)</th>
+            <th>BPF Toroids (2×)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>80m</strong></td>
+            <td>3.500 – 4.000 MHz</td>
+            <td>LSB</td>
+            <td><code>T50-2</code> (26 Turns)</td>
+            <td><code>T37-2</code> (32 Turns)</td>
+          </tr>
+          <tr>
+            <td><strong>40m</strong></td>
+            <td>7.000 – 7.300 MHz</td>
+            <td>LSB</td>
+            <td><code>T37-2</code> (18 Turns)</td>
+            <td><code>T37-2</code> (23 Turns)</td>
+          </tr>
+          <tr>
+            <td><strong>20m</strong></td>
+            <td>14.000 – 14.350 MHz</td>
+            <td>USB</td>
+            <td><code>T37-6</code> (15 Turns)</td>
+            <td><code>T37-6</code> (19 Turns)</td>
+          </tr>
+          <tr>
+            <td><strong>17m</strong></td>
+            <td>18.068 – 18.168 MHz</td>
+            <td>USB</td>
+            <td><code>T37-6</code> (13 Turns)</td>
+            <td><code>T37-6</code> (16 Turns)</td>
+          </tr>
+          <tr>
+            <td><strong>15m</strong></td>
+            <td>21.000 – 21.450 MHz</td>
+            <td>USB</td>
+            <td><code>T37-6</code> (12 Turns)</td>
+            <td><code>T37-6</code> (15 Turns)</td>
+          </tr>
+          <tr>
+            <td><strong>12m</strong></td>
+            <td>24.890 – 24.990 MHz</td>
+            <td>USB</td>
+            <td><code>T37-6</code> (11 Turns)</td>
+            <td><code>T37-6</code> (13 Turns)</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    <p><strong>Novis Hexa-SDR (v2.0)</strong> · Designed by John Steven Durham (<strong>KD8UFZ</strong>)</p>
+    <p style="margin-top:0.35rem;">Open-Source Hardware &amp; Firmware · Built for Students, Makers &amp; Amateur Radio Operators · 73!</p>
+  </footer>
+
+</body>
+</html>

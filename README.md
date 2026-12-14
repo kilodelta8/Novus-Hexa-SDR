@@ -1,91 +1,115 @@
-# Novus Hexa-SDR (v1.7)
-### An Open-Source, 6-Band QRP Software-Defined Radio Transceiver
+# Novis Hexa-SDR (v2.0)
+
+> **A Kid-Friendly, 6-Band, 10-Watt HF Software-Defined Radio Transceiver**  
+> **Designed by:** John Durham (**KD8UFZ**)  
+> **Bands:** 80m · 40m · 20m · 17m · 15m · 12m | **Modes:** CW & SSB (LSB / USB) | **Power:** 0.1 W – 10 W Adjustable
+
+![Novis Hexa-SDR System Architecture](docs/assets/architecture.svg)
 
 ---
 
-## 📻 Introduction & Overview
+## What Is the Novis Hexa-SDR?
 
-The **Novus Hexa-SDR** is a modular, budget-friendly, 6-band QRP (low-power) high-frequency (HF) amateur radio transceiver designed specifically for student builders, classroom settings, and newly licensed Technician or General Class operators. Built around the powerful dual-core **ESP32-S3 microcontroller** and a vibrant **4.0-inch color LCD display**, this radio seamlessly combines modern software-defined architectures with tactile, traditional analog radio frequency (RF) design.
+Imagine being able to talk to amateur radio operators across the country—or all the way across the ocean—using a compact metal box you built and programmed yourself, powered by a rechargeable battery pack!
 
-The radio natively covers the **40, 20, 17, 15, 12, and 10-meter bands** in both **CW (Morse Code)** and **SSB (Voice/USB)** operational modes, delivering an output range dynamically selectable from **0.1 Watts to a full 10 Watts**. 
+The **Novis Hexa-SDR (v2.0)** is an open-source, 6-band High Frequency (HF) **Software-Defined Radio (SDR)** transceiver. Unlike old-school radios that require dozens of fragile, hard-to-tune analog filter stages, an SDR turns radio waves into numbers as early as possible and lets a tiny, fast computer—the **ESP32-S3**—do the heavy lifting of tuning, decoding, waterfall display, and Morse code keying.
+
+We designed v2.0 from the ground up so that **middle-school students, STEM clubs, and first-time homebrewers** can understand *every single circuit block* and build it safely in five bite-sized kits (**Kit A through Kit E**) on a single unified motherboard.
+
+---
+
+## Why 6 Bands (80m to 12m)?
+
+In version 2.0, we swapped out the 10-meter band so we could include the famous **80-meter band (3.5 MHz)** without needing extra relays or a bigger box. That gives you round-the-clock radio coverage:
+
+| Band | Frequency | Default Sideband | What It's Great For |
+| :--- | :---: | :---: | :--- |
+| **80m** | 3.5 – 4.0 MHz | **LSB** | Nighttime regional chats and local emergency nets |
+| **40m** | 7.0 – 7.3 MHz | **LSB** | The "workhorse" band — reliable day and night! |
+| **20m** | 14.0 – 14.35 MHz | **USB** | Worldwide DX (long-distance) contacts during the day |
+| **17m** | 18.068 – 18.168 MHz | **USB** | Quiet, relaxed worldwide contacts (no contests!) |
+| **15m** | 21.0 – 21.45 MHz | **USB** | Exciting daytime DX when the Sun is active |
+| **12m** | 24.89 – 24.99 MHz | **USB** | High-band daytime surprises and long-range propagation |
+
+---
+
+## How Does It Work? (The 5 Modular Kits)
+
+Everything sits on a **single unified KiCad motherboard** mounted on 10 mm standoffs inside a rugged `6.0" × 4.0" × 2.5"` (`150 × 100 × 65 mm`) extruded aluminum enclosure. Commercial breakout boards (`ESP32-S3-DevKitC-1-N8R2` and `Si5351A`) plug cleanly into soldered female socket headers—**zero loose Dupont jumper wires** to rattle loose in your backpack!
+
+1. **Kit A — The Brain, Screen & Voice (Control & Audio)**
+   - **ESP32-S3-DevKitC-1-N8R2** dual-core microcontroller runs the live spectrum/waterfall display, tuning math, and CW keyer.
+   - **Hoysond 4.0" `320×480` ST7796S SPI LCD** running at 40 MHz SPI (`TFT_MISO = -1`) for buttery-smooth graphics.
+   - **Si5351A** programmable clock chip generates ultra-accurate local oscillator frequencies.
+   - **Bourns Rotary Encoder**, **6 tactile pushbuttons**, **A10K audio-taper volume knob**, **LM386N-1** audio amplifier, **built-in 50 mm 8 Ω 1 W speaker**, and a rugged **GX16-4** aviation jack for the 4-pin hand microphone.
+2. **Kit B — The Safety Gauge (SWR & Power Bridge)**
+   - A tiny **FT37-43** ferrite binocular/toroid directional coupler (`623-5943000211`) with `1N4148` detector diodes, `51 Ω` 1 W load resistors, `10 nF` filter caps, and `10 kΩ` calibration trimpots feeding **GPIO 34 (Forward)** and **GPIO 35 (Reflected)**.
+   - Tells you immediately if your antenna is tuned properly so you never overheat the transmitter!
+3. **Kit C — The Traffic Cop (6-Band Filter Bank)**
+   - Six **Omron G5V-2-DC5** relays driven by **PN2222A** transistors switch between six custom-wound **Chebyshev Low-Pass Filters (LPF)** and **2-pole Band-Pass Filters (BPF)**.
+   - Hand-wound on color-coded powdered-iron toroids from Kits and Parts (`3× T50-2`, `7× T37-2`, `20× T37-6`) with 26 AWG enameled magnet wire and 100 V C0G/NP0 capacitors.
+4. **Kit D — The Magic Ears & Muscle (Tayloe SDR + 10 W Class-E PA)**
+   - **Receive:** A **CD74AC74E** flip-flop divides the 4× clock by 4 into four 90°-shifted phases, driving an **FST3253** Tayloe quadrature sampling mixer with `10 nF` polypropylene caps and an **LM358AP** 40 dB pre-amp biased at a 1.65 V virtual ground.
+   - **Transmit:** A high-efficiency **0.1 W – 10 W Class-E Power Amplifier** built around a **CD74ACT08E** gate driver, an **IRF510** MOSFET, a `330 pF` 100 V C0G shunt capacitor, and an **FT37-43** 1:4 bifilar drain transformer.
+5. **Kit E — The Armored Box & Smart Wiring (Left/Right Wall Isolation)**
+   - **Left Wall (Power Only):** `12V Operate` barrel jack, `12.6V Charge Only` barrel jack wired directly to an internal **3S 11.1 V 3200 mAh Li-ion flat pack with built-in BMS**, and a front-left **DPDT Center-Off** power source switch (`BATT / OFF / EXT 12V`).
+   - **Right Wall (RF & Audio Only):** `BNC` antenna connector, `3.5 mm TRS Keyer` jack (`Tip = GPIO 8`, `Ring = GPIO 9`) that **automatically detects a mono TS Straight Key vs. stereo TRS Iambic Paddles at boot**, and a `3.5 mm TRS Switched Headphone` jack that automatically mutes the internal 8 Ω speaker when headphones are plugged in.
+
+![Novis Hexa-SDR Chassis Layout](docs/assets/chassis_layout.svg)
+
+---
+
+## Repository Map
+
+| File / Folder | Purpose |
+| :--- | :--- |
+| [docs/index.html](docs/index.html) | Interactive GitHub Pages showcase & visual project portal |
+| [docs/BUILD_MANUAL.md](docs/BUILD_MANUAL.md) | Step-by-step kid-friendly assembly, toroid winding, and bring-up manual |
+| [docs/BOM.md](docs/BOM.md) | Complete sourced Bill of Materials with exact Mouser & Kits-and-Parts links |
+| [docs/assets/architecture.svg](docs/assets/architecture.svg) | Color-coded block diagram of Kits A–E and signal/power flow |
+| [docs/assets/chassis_layout.svg](docs/assets/chassis_layout.svg) | Mechanical layout of the `150×100×65 mm` enclosure (Front, Left, Right, Internal) |
+| [firmware/novis_hexa_sdr.ino](firmware/novis_hexa_sdr.ino) | Complete ESP32-S3 transceiver firmware with Doxygen comments |
+| [firmware/User_Setup.h](firmware/User_Setup.h) | Pre-configured `TFT_eSPI` driver setup for the 4.0" ST7796S SPI display |
+| [scripts/setup_env.sh](scripts/setup_env.sh) | One-command environment setup for Arduino CLI, ESP32-S3 core, and Doxygen |
+| [Doxyfile](Doxyfile) | Doxygen documentation generator config (includes `.ino` and `.sh` parsing) |
+| [MASTER_PROMPT.md](MASTER_PROMPT.md) | Locked v2.0 architecture specification and engineering baseline |
+
+---
+
+## Quick Start (Build & Flash the Firmware)
+
+### 1. Set Up Your Computer
+Run our automated setup script (macOS / Linux) to install `arduino-cli`, the Espressif ESP32-S3 board core, required Arduino libraries (`TFT_eSPI`, `Etherkit Si5351`, `ESP32Encoder`), and `doxygen`:
+
+```bash
+chmod +x scripts/setup_env.sh
+./scripts/setup_env.sh
 ```
-                              [ ANTENNA BNC ]
-                                     │
-                                     ▼
-+─────────────────────────────────────────────────────────────────────────────────+
-│                           INTEGRATED FILTERS SWITCHING                          │
-│                      6x Band Pass  /  6x Low Pass Networks                      │
-+───────────────────┬─────────────────────────────────────────▲───────────────────+
-│              [RX Signal]                │            [TX RF Carrier]
-▼                                         │
-+───────────────────────────────────────+         +───────────┴───────────────────+
-│        ANALOG DETECTOR PRE-AMP        │         │    POWER AMPLIFIER STAGE      │
-│  - FST3253 High-Speed Tayloe Mixer    │         │  - 74ACT08 High-Current Driver│
-│  - 74AC74 Dual Phase Clock Splitter   │         │  - IRF510 Switching MOSFET    │
-│  - LM358 40dB Differential Amplifier  │         +───────────────────▲───────────+
-+───────────────────┬───────────────────+                             │
-│                                                 │            [Power Control]
-│          (Analog I/Q Baseband Audio)            │
-▼                                                 │
-+─────────────────────────────────────────────────────────────────────┴───────────+
-│                             CORE PROCESSING UNIT                                │
-│           ESP32-S3 Dual-Core Brain  &  Si5351A Clock VFO Generator              │
-│  - Core 0: 10kHz Goertzel DSP Decoder    - Core 1: High-Response UI Rendering   │
-+─────────────────────────────────────────────────────────────────────────────────+
+
+### 2. Copy the Display Configuration
+`scripts/setup_env.sh` automatically copies `firmware/User_Setup.h` into your `TFT_eSPI` library folder so the 4.0" `320×480` ST7796S display works at 40 MHz SPI right out of the box.
+
+### 3. Compile & Upload to the ESP32-S3
+Plug your **ESP32-S3-DevKitC-1-N8R2** into USB and run:
+
+```bash
+arduino-cli compile --fqbn esp32:esp32:esp32s3:FlashSize=8M,PSRAM=qspi firmware/novis_hexa_sdr.ino
+arduino-cli upload  --fqbn esp32:esp32:esp32s3:FlashSize=8M,PSRAM=qspi -p /dev/cu.usbmodem* firmware/novis_hexa_sdr.ino
 ```
 
----
-
-## 🎓 The Educational Mission: Bridging STEM and Ham Radio
-
-The core intent of the Novis Hexa-SDR is to shift ham radio from a hobby of *consumption* to a hobby of *creation*. In an era of tightly packed, machine-soldered, un-serviceable commercial rigs, this project pulls back the curtain on how modern radio frequency hardware actually interacts with digital silicon.
-
-Designed to be accessible to a middle school student or an absolute novice builder, the project splits complex electronics into a **step-by-step modular journey (Kits A through E)**. Through this "built, not bought" philosophy, makers do not just follow instructions—they explore critical engineering principles firsthand:
-
-*   **Software-Defined DSP:** See how the ESP32-S3 runs parallel computing pipelines, tracking a physical tuning knob on one core while executing an audio **Goertzel algorithm** frequency filter on the other.
-*   **High-Performance Analog Architecture:** Discover how a **Tayloe Quadrature Sampling Detector** uses high-speed digital multiplexer switches to slice raw electromagnetic waves and down-convert them directly into low-frequency baseband audio.
-*   **Electromagnetic Winding:** Learn the tactile art of counting turns and spacing enameled copper wire on carbonyl iron and ferrite toroids to build highly efficient transformers and custom filters.
-*   **Circuit Protection & Math:** Wire a hardware directional coupler (Bruene Bridge) to safely rectify high-frequency alternating current into safe DC voltages, letting code compute **Standing Wave Ratio (SWR)** to shield the radio from mismatched antenna loads.
+### 4. Generate API Documentation (Optional)
+```bash
+doxygen Doxyfile
+```
+Open `docs/api/html/index.html` in your browser to explore the complete auto-generated firmware and script documentation.
 
 ---
 
-## 🌊 The Propagation of Amateur Radio, Morse Code, and Community
-
-Amateur radio is an irreplaceable global utility, serving as a pillar for emergency preparedness, self-reliance, and international community building. When infrastructure fails, the shortwave spectrum remains open, relying only on a piece of wire tossed into a tree and a modest battery pack.
-
-While the Novis Hexa-SDR supports SSB phone operations, it places a heavy emphasis on **CW (Continuous Wave / Morse Code)** by integrating an **on-screen scrolling terminal decoder** reminiscent of elite field rigs like the Elecraft KX3. 
-
-### Why CW Matters
-Morse code is the ultimate equalizer in radio communication. Because a CW signal concentrates all its transmitter energy into an incredibly narrow **50 Hz window** (compared to the wide 2.4 kHz required for voice), it cuts through volatile solar conditions and severe atmospheric noise when voice signals fail. Operating at QRP (under 5 Watts) on CW allows an elegant, low-power station to establish solid contacts across continents using a fraction of the energy a household lightbulb consumes. 
-
-By automating the receiver's audio processing through software, the Novis Hexa-SDR provides an interactive learning pad for new operators to hear, copy, and log code in real time out on the field.
+## Safety First!
+- **Never transmit without an antenna or a 50 Ω dummy load** connected to the BNC jack—10 watts of RF energy with nowhere to go can damage the `IRF510` MOSFET!
+- **Respect the Li-ion battery:** Only plug a proper **12.6 V 3S Li-ion charger** into the `12.6V Charge Only` jack. Never short-circuit the battery leads.
+- **License required to transmit:** Anyone in the world can build and *listen* on the Novis Hexa-SDR without a license! To press the PTT or Morse key and transmit on the air, you need an Amateur Radio license (such as a US Technician/General/Extra class license).
 
 ---
 
-## 🛠️ Accessible Engineering: Slicing Kit Costs
-
-The largest barrier to entry for youth and newcomers exploring the HF amateur radio spectrum is financial. Elite commercial field radios routinely cost hundreds of dollars—a major investment that pushes out young tinkerers or classrooms operating on tight budgets.
-
-The Novis Hexa-SDR addresses this issue by utilizing highly creative, inexpensive engineering choices:
-*   **Class-E Polar Switching:** Rather than using complex, costly linear RF amplifiers to transmit voice, the software splits signals into phase and amplitude. The phase drives a stable, mass-produced **Si5351A clock module**, while the amplitude tracks the supply rail of a rugged, sub-one-dollar industrial switching **IRF510 MOSFET**.
-*   **Modular Architecture:** By utilizing discrete breakout modules for complex computing tasks and easy-to-solder through-hole footprints for analog components, students can assemble the rig with a simple, inexpensive soldering iron.
-*   **Granular Sourcing:** Sourced sequentially in independent staging blocks, the complete, all-inclusive radio station box—including the internal **3S rechargeable 3200mAh battery pack**, built-in power balance management board, full BNC/GX16 chassis jacks, an extruded aluminum enclosure, and a handheld push-to-talk microphone—can be fully realized for **under $135**. This is a small financial target that can be saved up over just a couple of weekends of basic chores or yard mowing jobs.
-
----
-
-## 📁 Assembly & Documentation Link
-
-The radio is structured into 5 independent construction kits to ensure smooth benchmarking, isolated troubleshooting, and clear learning milestones:
-*   **Kit A:** Core Processing, Display & Operator Interface
-*   **Kit B:** SWR & Power Bridge Detection Stage
-*   **Kit C:** Integrated Filter Bank Matrix (6x LPF / BPF Channels)
-*   **Kit D:** Active RF Mixer, Op-Amp Pre-Amplifier & Transmitter PA
-*   **Kit E:** Chassis Layout, Power Storage & Final Enclosure Mechanics
-
-For the step-by-step, comprehensive manufacturing guides, circuit schematics, hardware wiring maps, drilling files, and complete firmware repository, please refer to the master assembly documentation here:
-
-🔗 **[Click here to view the Complete Master Builder's Manual](./build/instructions.md)**
-
----
-
-*73 and happy building to the next generation of radio designers! de Novus Hexa-SDR Team.*
+*73 de John Steven Durham, KD8UFZ*

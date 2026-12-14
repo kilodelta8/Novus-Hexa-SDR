@@ -12,7 +12,7 @@
 * If you have found a fun project or a first project or radio and had a good time building and learning, then I have succeeded in my goals.
 *
 * Any BUGS, ISSUES, OR FEATURE REQUESTS can be submitted on the GitHub repository page for this project: https://github.com/kilodelta8/NOVIS-Hexa-SDR
-* There is also my email: kd8ufzATliveDOTcom
+* There is also my email: kd8ufz AT live DOT com
 */
 
 #include <Wire.h>

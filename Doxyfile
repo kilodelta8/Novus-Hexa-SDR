@@ -1,0 +1,129 @@
+# ==============================================================================
+# @file        Doxyfile
+# @brief       Doxygen configuration for the Novis Hexa-SDR (v2.0) repository.
+# @details     Generates searchable, cross-referenced HTML API documentation
+#              for the ESP32-S3 Arduino firmware (.ino, .h), shell setup scripts
+#              (.sh), and Markdown manuals (.md). Uses standard Doxygen parsers
+#              and Graphviz (when installed) with zero external compiler engine
+#              dependencies.
+# @author      John Steven Durham (KD8UFZ)
+# @version     2.0
+# ==============================================================================
+
+# ==============================================================================
+# SECTION 1: PROJECT IDENTITY
+# Tells Doxygen the project title, version number, and where to put output files.
+# ==============================================================================
+DOXYFILE_ENCODING      = UTF-8
+PROJECT_NAME           = "Novis Hexa-SDR"
+PROJECT_NUMBER         = "v2.0"
+PROJECT_BRIEF          = "6-Band (80m-12m) 10W CW/SSB Software-Defined Radio Transceiver by KD8UFZ"
+OUTPUT_DIRECTORY       = docs/api
+CREATE_SUBDIRS         = NO
+ALLOW_UNICODE_NAMES    = YES
+OUTPUT_LANGUAGE        = English
+BRIEF_MEMBER_DESC      = YES
+REPEAT_BRIEF           = YES
+JAVADOC_AUTOBRIEF      = YES
+OPTIMIZE_OUTPUT_FOR_C  = NO
+MARKDOWN_SUPPORT       = YES
+TOC_INCLUDE_HEADINGS   = 3
+AUTOLINK_SUPPORT       = YES
+
+# ==============================================================================
+# SECTION 2: EXTRACTION BEHAVIOR
+# Instructs Doxygen to document every function, struct, macro, and constant so
+# beginners can click through the entire codebase without hidden gaps.
+# ==============================================================================
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = YES
+EXTRACT_STATIC         = YES
+EXTRACT_LOCAL_CLASSES  = YES
+HIDE_UNDOC_MEMBERS     = NO
+HIDE_UNDOC_CLASSES     = NO
+CASE_SENSE_NAMES       = NO
+SHOW_INCLUDE_FILES     = YES
+SORT_MEMBER_DOCS       = YES
+SORT_BRIEF_DOCS        = NO
+GENERATE_TODOLIST      = YES
+GENERATE_BUGLIST       = YES
+QUIET                  = NO
+WARNINGS               = YES
+WARN_IF_UNDOCUMENTED   = YES
+WARN_IF_DOC_ERROR      = YES
+
+# ==============================================================================
+# SECTION 3: INPUT FILES & LANGUAGE MAPPING
+# Arduino sketches (.ino) are valid C++ under the hood, and shell scripts (.sh)
+# use '#' comments just like Python. EXTENSION_MAPPING teaches Doxygen to parse
+# both cleanly so our setup script gets full API docs too!
+# ==============================================================================
+INPUT                  = README.md \
+                         firmware \
+                         scripts \
+                         docs/BUILD_MANUAL.md \
+                         docs/BOM.md
+INPUT_ENCODING         = UTF-8
+FILE_PATTERNS          = *.ino \
+                         *.h \
+                         *.hpp \
+                         *.cpp \
+                         *.sh \
+                         *.md
+RECURSIVE              = YES
+EXCLUDE                = docs/api \
+                         build
+USE_MDFILE_AS_MAINPAGE = README.md
+
+# Map .ino files to C++ and .sh files to Python-style comment parsing
+EXTENSION_MAPPING      = ino=C++ sh=Python
+
+# ==============================================================================
+# SECTION 4: SOURCE BROWSING
+# Embeds syntax-highlighted source code right inside the generated web pages so
+# students can read the humanized comments alongside the function index.
+# ==============================================================================
+SOURCE_BROWSER         = YES
+INLINE_SOURCES         = NO
+STRIP_CODE_COMMENTS    = NO
+REFERENCED_BY_RELATION = YES
+REFERENCES_RELATION    = YES
+VERBATIM_HEADERS       = YES
+
+# ==============================================================================
+# SECTION 5: HTML OUTPUT SETTINGS
+# Builds a modern, searchable HTML documentation site under docs/api/html.
+# ==============================================================================
+GENERATE_HTML          = YES
+HTML_OUTPUT            = html
+HTML_FILE_EXTENSION    = .html
+HTML_COLORSTYLE_HUE    = 210
+HTML_COLORSTYLE_SAT    = 80
+HTML_COLORSTYLE_GAMMA  = 80
+HTML_TIMESTAMP         = NO
+HTML_DYNAMIC_SECTIONS  = YES
+GENERATE_TREEVIEW      = YES
+SEARCHENGINE           = YES
+
+# ==============================================================================
+# SECTION 6: DISABLE UNUSED OUTPUT FORMATS
+# Keep builds fast and lightweight by generating HTML only (no LaTeX/RTF/Man).
+# ==============================================================================
+GENERATE_LATEX         = NO
+GENERATE_RTF           = NO
+GENERATE_MAN           = NO
+GENERATE_XML           = NO
+
+# ==============================================================================
+# SECTION 7: PREPROCESSOR & DIAGRAMS
+# Enables macro expansion so pin definitions and frequency constants show their
+# exact numeric values in the generated reference tables.
+# ==============================================================================
+ENABLE_PREPROCESSING   = YES
+MACRO_EXPANSION        = YES
+EXPAND_ONLY_PREDEF     = NO
+SEARCH_INCLUDES        = YES
+INCLUDE_PATH           = firmware
+HAVE_DOT               = NO
+CALL_GRAPH             = NO
+CALLER_GRAPH           = NO
